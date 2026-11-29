@@ -255,7 +255,7 @@ const msalConfig = {
   auth: {
     clientId: CONFIG.clientId,
     // Con tenantId concreto solo entran usuarios de TU organización.
-    authority: "https://login.microsoftonline.com/" + CONFIG.tenantId,
+    authority: "https://login.microsoftonline.com/",
     redirectUri: CONFIG.redirectUri,
     postLogoutRedirectUri: CONFIG.redirectUri,
     navigateToLoginRequestUrl: false,
