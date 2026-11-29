@@ -246,7 +246,7 @@
    ===================================================================== */
 const CONFIG = {
   clientId: "ac6d1a14-9cce-4830-b623-efdc1daf1697",
-  tenantId: "common",
+  tenantId: "22caf23f-72d5-4d6f-8fe9-716abfc4306c",
   // Debe coincidir EXACTO con una Redirect URI (tipo SPA) registrada en Azure.
   redirectUri: window.location.origin + window.location.pathname,
 };
@@ -255,7 +255,7 @@ const msalConfig = {
   auth: {
     clientId: CONFIG.clientId,
     // Con tenantId concreto solo entran usuarios de TU organización.
-    authority: "https://login.microsoftonline.com/",
+    authority: "https://login.microsoftonline.com/" + CONFIG.tenantId,
     redirectUri: CONFIG.redirectUri,
     postLogoutRedirectUri: CONFIG.redirectUri,
     navigateToLoginRequestUrl: false,
