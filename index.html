@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Core Analitica</title>
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.28.1/lib/msal-browser.min.js"></script>
+<style>
+  :root {
+    --navy: #2b2f6b;
+    --navy-dark: #1f2559;
+    --teal: #5fb8c4;
+    --teal-soft: #d8eef1;
+    --bg: #e9edf3;
+    --card: #fbfcfe;
+    --text: #1d2340;
+    --muted: #6b7390;
+    --border: #dfe4ec;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    color: var(--text);
+    background: linear-gradient(135deg, #f1f4f8 0%, #dfe5ee 100%);
+    min-height: 100vh;
+  }
+  .hidden { display: none !important; }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ---------- Logo ---------- */
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 600; line-height: 1; }
+  .logo-mark {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 3px solid #aab2c3; border-right-color: var(--teal);
+  }
+  .logo-text { display: flex; flex-direction: column; font-size: 20px; color: var(--navy); }
+  .logo-text span:last-child { color: var(--teal); }
+
+  /* ---------- Login ---------- */
+  #loginView { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+  .login-card {
+    background: var(--card); width: 100%; max-width: 400px; padding: 40px 36px;
+    border-radius: 16px; box-shadow: 0 10px 40px rgba(31,37,89,.12); text-align: center;
+  }
+  .login-card .logo { justify-content: center; margin-bottom: 28px; }
+  .login-card h1 { font-size: 24px; color: var(--navy); margin-bottom: 6px; }
+  .login-card p { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+  .ms-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: 100%;
+    padding: 12px 16px; background: #fff; border: 1px solid #8c8c8c; border-radius: 6px;
+    font-size: 15px; font-weight: 600; color: #5e5e5e; transition: background .15s;
+  }
+  .ms-btn:hover { background: #f3f3f3; }
+  .ms-btn:disabled { opacity: .6; cursor: wait; }
+  .ms-logo { display: grid; grid-template-columns: 10px 10px; gap: 2px; }
+  .ms-logo i:nth-child(1){background:#f25022;height:10px}
+  .ms-logo i:nth-child(2){background:#7fba00;height:10px}
+  .ms-logo i:nth-child(3){background:#00a4ef;height:10px}
+  .ms-logo i:nth-child(4){background:#ffb900;height:10px}
+  .error {
+    margin-top: 18px; padding: 10px 12px; background: #fdecec; color: #a12a2a;
+    border-radius: 8px; font-size: 13px; text-align: left; word-break: break-word;
+  }
+  .config-warning {
+    margin-top: 18px; padding: 10px 12px; background: #fff6df; color: #7a5a00;
+    border-radius: 8px; font-size: 13px; text-align: left;
+  }
+
+  /* ---------- App shell ---------- */
+  #appView { display: grid; grid-template-columns: 170px 1fr; min-height: 100vh; }
+  #appView.collapsed { grid-template-columns: 64px 1fr; }
+  aside {
+    background: rgba(255,255,255,.55); border-right: 1px solid var(--border); padding: 14px 0;
+  }
+  .side-top { display: flex; align-items: center; justify-content: space-between; padding: 0 14px 22px; }
+  #appView.collapsed .logo-text { display: none; }
+  #toggleSide { background: none; border: none; color: var(--navy); font-size: 16px; }
+  nav a {
+    display: flex; align-items: center; gap: 10px; margin: 2px 0; padding: 12px 18px;
+    color: var(--navy); font-size: 14px; font-weight: 600; text-decoration: none;
+  }
+  nav a.active { background: var(--navy); color: #fff; border-radius: 6px; margin: 2px 6px 2px 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  nav a .ico { width: 18px; text-align: center; }
+  #appView.collapsed nav a span.label { display: none; }
+
+  main { display: flex; flex-direction: column; min-width: 0; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 28px; position: relative;
+  }
+  header h2 { font-size: 16px; color: var(--navy); }
+  .header-right { display: flex; align-items: center; gap: 14px; }
+  .bell {
+    position: relative; width: 34px; height: 34px; border: none; border-radius: 6px;
+    background: var(--teal); color: #fff; font-size: 16px;
+  }
+  .bell .badge {
+    position: absolute; top: -6px; right: -6px; background: #c62828; color: #fff;
+    font-size: 10px; min-width: 16px; height: 16px; line-height: 16px; border-radius: 8px; text-align: center;
+  }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%; border: none; background: var(--navy);
+    color: #fff; font-weight: 600; font-size: 13px;
+  }
+  .user-menu {
+    position: absolute; right: 28px; top: 56px; width: 280px; background: #fff; z-index: 10;
+    border-radius: 8px; box-shadow: 0 6px 24px rgba(31,37,89,.18); padding: 14px 0 6px;
+  }
+  .user-menu .who { padding: 0 16px 10px; border-bottom: 1px solid var(--border); }
+  .user-menu .who b { display: block; color: var(--navy); font-size: 14px; }
+  .user-menu .who small { color: var(--muted); font-size: 13px; }
+  .user-menu button {
+    width: 100%; text-align: left; background: none; border: none; padding: 10px 16px;
+    font-size: 14px; color: var(--muted);
+  }
+  .user-menu button:hover { background: #f3f5f9; }
+
+  .content { display: grid; grid-template-columns: 1fr 260px; flex: 1; }
+  .center { padding: 10px 28px 28px; }
+  .right { border-left: 1px solid var(--border); padding: 22px 20px; font-size: 14px; }
+  .right h4 { color: var(--navy); font-size: 14px; display: flex; justify-content: space-between; margin: 0 0 6px; }
+  .right p { color: var(--muted); margin-bottom: 22px; }
+
+  .date { font-size: 14px; color: var(--muted); margin-top: 10px; }
+  .hello { font-size: 40px; color: var(--navy); margin: 14px 0 4px; font-weight: 700; }
+  .sub { font-size: 16px; color: var(--muted); }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin: 28px 0; }
+  .card {
+    background: var(--card); border-radius: 12px; padding: 24px 18px 18px; min-height: 165px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(31,37,89,.06);
+  }
+  .card .bar { width: 28px; height: 3px; background: var(--navy); margin-bottom: 14px; }
+  .card .value { font-size: 28px; font-weight: 700; color: var(--navy); margin-bottom: 4px; min-height: 0; }
+  .card .name { font-size: 14px; }
+  .pill { align-self: flex-start; background: #eef1f6; color: var(--muted); font-size: 12px; padding: 4px 10px; border-radius: 10px; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .tab {
+    padding: 8px 22px; border-radius: 20px; font-size: 14px;
+    border: 1px solid var(--teal); background: transparent; color: var(--teal);
+  }
+  .tab.active { background: var(--teal); color: #fff; }
+  .panel {
+    background: var(--card); border-radius: 12px; padding: 48px 20px; text-align: center; font-size: 14px;
+  }
+
+  @media (max-width: 900px) {
+    .content { grid-template-columns: 1fr; }
+    .right { border-left: none; border-top: 1px solid var(--border); }
+    #appView { grid-template-columns: 64px 1fr; }
+    .logo-text, nav a span.label { display: none; }
+    .hello { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<section id="loginView" class="hidden">
+  <div class="login-card">
+    <div class="logo">
+      <div class="logo-mark"></div>
+      <div class="logo-text"><span>Core</span><span>Analitica</span></div>
+    </div>
+    <h1>Welcome</h1>
+    <p>Sign in with your work account to continue.</p>
+    <button id="loginBtn" class="ms-btn">
+      <span class="ms-logo"><i></i><i></i><i></i><i></i></span>
+      Sign in with Microsoft
+    </button>
+    <div id="configWarning" class="config-warning hidden">
+      Falta configurar <b>clientId</b> y <b>tenantId</b> en el bloque <code>CONFIG</code> de este archivo.
+    </div>
+    <div id="loginError" class="error hidden"></div>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="appView" class="hidden">
+  <aside>
+    <div class="side-top">
+      <div class="logo">
+        <div class="logo-mark"></div>
+        <div class="logo-text"><span>Core</span><span>Analitica</span></div>
+      </div>
+      <button id="toggleSide" title="Toggle menu">◀</button>
+    </div>
+    <nav>
+      <a href="#home" class="active" data-page="Home"><span class="ico">⌂</span><span class="label">Home</span></a>
+      <a href="#reports" data-page="Reports"><span class="ico">▥</span><span class="label">Reports</span></a>
+    </nav>
+  </aside>
+
+  <main>
+    <header>
+      <h2 id="pageTitle">Home</h2>
+      <div class="header-right">
+        <button class="bell" title="Notifications">🔔<span class="badge">1</span></button>
+        <button class="avatar" id="avatarBtn" title="Account">?</button>
+      </div>
+      <div id="userMenu" class="user-menu hidden">
+        <div class="who"><b id="userName"></b><small id="userEmail"></small></div>
+        <button id="logoutBtn">Log out</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="center">
+        <div id="homePage">
+          <div class="date" id="today"></div>
+          <div class="hello" id="hello">Hi!</div>
+          <div class="sub">Ready to start your day?</div>
+
+          <div class="cards">
+            <div class="card"><div><div class="bar"></div><div class="name">Users</div></div><span class="pill">— %</span></div>
+            <div class="card"><div><div class="bar"></div><div class="name">Reports</div></div><span class="pill">— %</span></div>
+            <div class="card"><div><div class="bar"></div><div class="name">Token usage</div></div><span class="pill">— %</span></div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab active" data-tab="recent">Recent</button>
+            <button class="tab" data-tab="favorites">Favorites</button>
+          </div>
+          <div class="panel" id="tabPanel">Recent activity is not yet available.</div>
+        </div>
+
+        <div id="reportsPage" class="hidden">
+          <div class="panel" style="margin-top:20px">No reports available yet.</div>
+        </div>
+      </div>
+
+      <div class="right">
+        <h4>Most active</h4><p>No data available.</p>
+        <h4>Top reports (by views) <span>Views</span></h4><p>No data available.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* =====================================================================
+   CONFIGURACIÓN — reemplaza estos 2 valores con los de tu Azure
+   (Microsoft Entra ID → App registrations → tu app → Overview)
+   ===================================================================== */
+const CONFIG = {
+  clientId: "ac6d1a14-9cce-4830-b623-efdc1daf1697",
+  tenantId: "22caf23f-72d5-4d6f-8fe9-716abfc4306c",
+  // Debe coincidir EXACTO con una Redirect URI (tipo SPA) registrada en Azure.
+  redirectUri: window.location.origin + window.location.pathname,
+};
+
+const msalConfig = {
+  auth: {
+    clientId: CONFIG.clientId,
+    // Con tenantId concreto solo entran usuarios de TU organización.
+    authority: "https://login.microsoftonline.com/" + CONFIG.tenantId,
+    redirectUri: CONFIG.redirectUri,
+    postLogoutRedirectUri: CONFIG.redirectUri,
+    navigateToLoginRequestUrl: false,
+  },
+  cache: { cacheLocation: "sessionStorage" },
+};
+const loginRequest = { scopes: ["openid", "profile", "User.Read"] };
+
+const $ = (id) => document.getElementById(id);
+const isConfigured = !CONFIG.clientId.startsWith("PEGA_") && !CONFIG.tenantId.startsWith("PEGA_");
+let msalApp = null;
+
+function showLogin(errorMsg) {
+  $("appView").classList.add("hidden");
+  $("loginView").classList.remove("hidden");
+  $("configWarning").classList.toggle("hidden", isConfigured);
+  $("loginBtn").disabled = !isConfigured;
+  if (errorMsg) { $("loginError").textContent = errorMsg; $("loginError").classList.remove("hidden"); }
+}
+
+function showApp(account) {
+  $("loginView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+
+  const name = account.name || account.username;
+  const email = account.username || "";
+  const first = (name || "").split(/[\s,]+/)[0] || "there";
+  const initials = (name || "?").split(/\s+/).map(s => s[0]).slice(0, 2).join("").toUpperCase();
+
+  $("hello").textContent = "Hi, " + first + "!";
+  $("userName").textContent = name;
+  $("userEmail").textContent = email;
+  $("avatarBtn").textContent = initials;
+
+  const d = new Date();
+  const day = d.getDate();
+  const suffix = (day % 10 === 1 && day !== 11) ? "st" : (day % 10 === 2 && day !== 12) ? "nd" : (day % 10 === 3 && day !== 13) ? "rd" : "th";
+  $("today").textContent = d.toLocaleDateString("en-US", { weekday: "long" }) + ", " + day + suffix + " of " + d.toLocaleDateString("en-US", { month: "long" });
+}
+
+async function init() {
+  if (!isConfigured) return showLogin();
+  try {
+    msalApp = new msal.PublicClientApplication(msalConfig);
+  } catch (e) {
+    return showLogin("No se pudo iniciar MSAL: " + e.message);
+  }
+  try {
+    await msalApp.initialize();
+    const result = await msalApp.handleRedirectPromise();
+    if (result && result.account) msalApp.setActiveAccount(result.account);
+    const account = msalApp.getActiveAccount() || msalApp.getAllAccounts()[0];
+    if (account) { msalApp.setActiveAccount(account); showApp(account); }
+    else showLogin();
+  } catch (e) {
+    showLogin(e.errorMessage || e.message);
+  }
+}
+
+$("loginBtn").addEventListener("click", async () => {
+  $("loginBtn").disabled = true;
+  $("loginError").classList.add("hidden");
+  try { await msalApp.loginRedirect(loginRequest); }
+  catch (e) { $("loginBtn").disabled = false; showLogin(e.errorMessage || e.message); }
+});
+
+$("logoutBtn").addEventListener("click", () => {
+  msalApp.logoutRedirect({ account: msalApp.getActiveAccount() });
+});
+
+/* ---------- UI ---------- */
+$("avatarBtn").addEventListener("click", (e) => { e.stopPropagation(); $("userMenu").classList.toggle("hidden"); });
+document.addEventListener("click", (e) => { if (!$("userMenu").contains(e.target)) $("userMenu").classList.add("hidden"); });
+$("toggleSide").addEventListener("click", () => {
+  $("appView").classList.toggle("collapsed");
+  $("toggleSide").textContent = $("appView").classList.contains("collapsed") ? "▶" : "◀";
+});
+document.querySelectorAll("nav a").forEach(a => a.addEventListener("click", (e) => {
+  e.preventDefault();
+  document.querySelectorAll("nav a").forEach(x => x.classList.remove("active"));
+  a.classList.add("active");
+  const page = a.dataset.page;
+  $("pageTitle").textContent = page;
+  $("homePage").classList.toggle("hidden", page !== "Home");
+  $("reportsPage").classList.toggle("hidden", page !== "Reports");
+}));
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+  t.classList.add("active");
+  $("tabPanel").textContent = t.dataset.tab === "recent" ? "Recent activity is not yet available." : "No favorites yet.";
+}));
+
+init();
+</script>
+</body>
+</html>
