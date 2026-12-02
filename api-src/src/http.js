@@ -22,7 +22,10 @@ function mapError(e) {
 // roles: lista de roles autorizados (omitida = cualquier cuenta con sesion).  maxBody: bytes maximos del cuerpo.
 function route(fn, { roles, maxBody = 20000 } = {}) {
   return async (request, context) => {
-    const auth = await authenticate(request.headers.get("authorization"), { roles });
+    // Azure Static Web Apps reemplaza la cabecera "Authorization" al reenviar a la API:
+    // por eso la pagina manda el token de Microsoft en "X-Id-Token".
+    const idToken = request.headers.get("x-id-token");
+    const auth = await authenticate(idToken ? "Bearer " + idToken : request.headers.get("authorization"), { roles });
     if (!auth.ok) return reply(auth.status, { error: auth.error });
     try {
       let body = null;

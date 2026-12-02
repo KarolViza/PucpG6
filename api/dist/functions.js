@@ -4676,7 +4676,8 @@ var require_http = __commonJS({
     }
     function route(fn, { roles, maxBody = 2e4 } = {}) {
       return async (request, context) => {
-        const auth = await authenticate(request.headers.get("authorization"), { roles });
+        const idToken = request.headers.get("x-id-token");
+        const auth = await authenticate(idToken ? "Bearer " + idToken : request.headers.get("authorization"), { roles });
         if (!auth.ok) return reply(auth.status, { error: auth.error });
         try {
           let body = null;
