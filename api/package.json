@@ -1,12 +1,9 @@
 {
   "name": "pucpg6-api",
   "version": "1.0.0",
-  "description": "API del dashboard PUCP Grupo 6 (Azure Static Web Apps + Azure SQL)",
-  "main": "src/functions/*.js",
+  "description": "API desplegada (un solo archivo empaquetado en dist/). Codigo fuente en ../api-src",
+  "main": "dist/functions.js",
   "dependencies": {
-    "@azure/functions": "^4.5.0",
-    "jose": "^5.9.6",
-    "mssql": "^10.0.4",
-    "@azure/communication-email": "^1.0.0"
+    "@azure/functions": "^4.5.0"
   }
 }

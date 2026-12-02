@@ -1,0 +1,14 @@
+{
+  "name": "pucpg6-api-src",
+  "version": "1.0.0",
+  "description": "Codigo fuente de la API. 'npm run build' genera ../api/dist/functions.js (lo que se despliega).",
+  "private": true,
+  "scripts": { "build": "node build.js" },
+  "dependencies": {
+    "@azure/communication-email": "^1.0.0",
+    "@azure/functions": "^4.5.0",
+    "jose": "^5.9.6",
+    "mssql": "^10.0.4"
+  },
+  "devDependencies": { "esbuild": "^0.24.0" }
+}

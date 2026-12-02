@@ -1,0 +1,61 @@
+// Valida el ID token de Microsoft que envia la pagina (Authorization: Bearer ...) y asigna ROLES.
+//  - cliente : cualquier cuenta Microsoft que inicie sesion (cotiza y solicita su credito).
+//  - asesor  : correos en ASESOR_EMAILS (o WRITER_EMAILS, nombre anterior).
+//  - gerente : correos en GERENTE_EMAILS (o ALLOWED_EMAILS / ALLOWED_DOMAINS, nombres anteriores).
+// Una persona puede tener varios roles (la pagina deja elegir con cual trabajar).
+const { createRemoteJWKSet, jwtVerify, decodeJwt } = require("jose");
+
+const REMOTE_JWKS = createRemoteJWKSet(
+  new URL("https://login.microsoftonline.com/common/discovery/v2.0/keys")
+);
+
+const list = (v) =>
+  String(v || "")
+    .split(",")
+    .map((x) => x.trim().toLowerCase())
+    .filter(Boolean);
+
+function rolesDe(email) {
+  const asesores = [...list(process.env.ASESOR_EMAILS), ...list(process.env.WRITER_EMAILS)];
+  const gerentes = [...list(process.env.GERENTE_EMAILS), ...list(process.env.ALLOWED_EMAILS)];
+  const dominios = list(process.env.ALLOWED_DOMAINS).map((d) => d.replace(/^@/, ""));
+  const roles = ["cliente"];
+  if (asesores.includes(email)) roles.push("asesor");
+  if (gerentes.includes(email) || dominios.includes(email.split("@")[1] || "")) roles.push("gerente");
+  return roles;
+}
+
+// opts.jwks: claves locales (pruebas).
+// opts.roles: lista de roles que pueden usar el endpoint (si se omite, basta con haber iniciado sesion).
+async function authenticate(authHeader, opts = {}) {
+  const clientId = process.env.AAD_CLIENT_ID;
+  if (!clientId) return { ok: false, status: 500, error: "Falta configurar AAD_CLIENT_ID en el servidor." };
+
+  const token = /^Bearer\s+(.+)$/i.exec(authHeader || "")?.[1];
+  if (!token) return { ok: false, status: 401, error: "Debes iniciar sesion." };
+
+  let claims;
+  try {
+    const tid = decodeJwt(token).tid;
+    if (!/^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(tid || "")) throw new Error("tid invalido");
+    const res = await jwtVerify(token, opts.jwks || REMOTE_JWKS, {
+      audience: clientId,
+      issuer: `https://login.microsoftonline.com/${tid}/v2.0`,
+    });
+    claims = res.payload;
+  } catch (e) {
+    return { ok: false, status: 401, error: "Sesion no valida o vencida. Vuelve a iniciar sesion." };
+  }
+
+  const email = String(claims.preferred_username || claims.email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+$/.test(email)) {
+    return { ok: false, status: 403, error: "Tu cuenta Microsoft no trae un correo valido." };
+  }
+  const roles = rolesDe(email);
+  if (opts.roles && !opts.roles.some((r) => roles.includes(r))) {
+    return { ok: false, status: 403, error: "Tu cuenta (" + email + ") no tiene permiso para esta operacion." };
+  }
+  return { ok: true, email, name: claims.name || email, roles, canWrite: roles.includes("asesor") };
+}
+
+module.exports = { authenticate, rolesDe };
