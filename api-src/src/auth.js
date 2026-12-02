@@ -36,11 +36,14 @@ async function authenticate(authHeader, opts = {}) {
 
   let claims;
   try {
-    const tid = decodeJwt(token).tid;
-    if (!/^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(tid || "")) throw new Error("tid invalido");
+    // El emisor del token debe ser Microsoft (login.microsoftonline.com/<id-de-directorio>/v2.0).
+    // Se toma el directorio del propio emisor: algunos tokens (cuentas personales) no traen el campo "tid".
+    const iss = String(decodeJwt(token).iss || "");
+    const m = /^https:\/\/login\.microsoftonline\.com\/([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\/v2\.0$/i.exec(iss);
+    if (!m) throw new Error("emisor no reconocido: " + iss.slice(0, 70));
     const res = await jwtVerify(token, opts.jwks || REMOTE_JWKS, {
       audience: clientId,
-      issuer: `https://login.microsoftonline.com/${tid}/v2.0`,
+      issuer: iss,
     });
     claims = res.payload;
   } catch (e) {

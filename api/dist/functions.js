@@ -4479,11 +4479,12 @@ var require_auth = __commonJS({
       if (!token) return { ok: false, status: 401, error: "Debes iniciar sesion." };
       let claims;
       try {
-        const tid = decodeJwt(token).tid;
-        if (!/^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(tid || "")) throw new Error("tid invalido");
+        const iss = String(decodeJwt(token).iss || "");
+        const m = /^https:\/\/login\.microsoftonline\.com\/([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\/v2\.0$/i.exec(iss);
+        if (!m) throw new Error("emisor no reconocido: " + iss.slice(0, 70));
         const res = await jwtVerify(token, opts.jwks || REMOTE_JWKS, {
           audience: clientId,
-          issuer: `https://login.microsoftonline.com/${tid}/v2.0`
+          issuer: iss
         });
         claims = res.payload;
       } catch (e) {
