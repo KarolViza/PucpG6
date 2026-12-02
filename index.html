@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Core Analitica</title>
 <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.28.1/lib/msal-browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
   :root {
     --navy: #2b2f6b;
@@ -148,6 +149,126 @@
     background: var(--card); border-radius: 12px; padding: 48px 20px; text-align: center; font-size: 14px;
   }
 
+
+  /* ---------- Dashboard ---------- */
+  :root { --series-1:#257de0; --series-2:#f47230; --ink:#191919; --ink-2:#666666; --grid:#e7e7e7; --axis:#c2c2c2; }
+  .page-title { font-size: 15px; color: var(--navy); font-weight: 600; margin: 4px 0 2px; }
+  .page-sub { font-size: 13px; color: var(--muted); }
+  .card .value { font-size: 30px; font-weight: 700; color: var(--navy); margin: 6px 0 2px; }
+  .card .hint { font-size: 12px; color: var(--muted); }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px; border-radius: 10px; background: #eef1f6; color: var(--ink); align-self: flex-start; }
+  .status .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .status.verde .dot { background: #0aac23; } .status.amarillo .dot { background: #fbb315; } .status.rojo .dot { background: #dc3c3d; }
+  #appView.nodata .cards, #appView.nodata .chart-card { display: none; }
+  #appView.nodata .right { visibility: hidden; }
+  .data-bar { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+  .data-msg { font-size: 12px; color: var(--muted); }
+  .data-msg.err { color: #a12a2a; background: #fdecec; padding: 6px 10px; border-radius: 8px; }
+  .refresh { font-size: 12px; padding: 5px 12px; border-radius: 14px; border: 1px solid var(--teal); background: transparent; color: var(--teal); }
+  .refresh:hover:not(:disabled) { background: var(--teal); color: #fff; }
+  .refresh:disabled { opacity: .5; cursor: wait; }
+  .chart-card { background: var(--card); border-radius: 12px; padding: 18px 20px 14px; box-shadow: 0 1px 3px rgba(31,37,89,.06); margin-bottom: 16px; }
+  .chart-card h3 { font-size: 14px; color: var(--navy); font-weight: 600; }
+  .chart-card .cap { font-size: 12px; color: var(--muted); margin: 2px 0 10px; }
+  .chart-box { position: relative; height: 260px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* ---------- Portal: cliente / asesor ---------- */
+  .sol { background: var(--card); border-radius: 12px; box-shadow: 0 1px 3px rgba(31,37,89,.06); margin-bottom: 14px; }
+  .sol > summary { list-style: none; cursor: pointer; padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  .sol > summary::-webkit-details-marker { display: none; }
+  .sol > summary::before { content: "▸"; color: var(--muted); }
+  .sol[open] > summary::before { content: "▾"; }
+  .sol .ttl { font-weight: 600; color: var(--navy); font-size: 14px; }
+  .sol .sub { color: var(--muted); font-size: 13px; }
+  .sol .grow { flex: 1; }
+  .sol .body { padding: 0 18px 18px; border-top: 1px solid var(--border); }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 16px; margin: 14px 0; }
+  .facts div small { display: block; color: var(--muted); font-size: 12px; }
+  .facts div b { color: var(--navy); font-size: 15px; }
+  .est { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 10px; background: #eef1f6; color: var(--muted); }
+  .est.cotizada { background: #e3effc; color: #1a5fb4; }
+  .est.evaluacion { background: #fff3d6; color: #8a5a00; }
+  .est.aprobado, .est.desembolsado { background: #e0f5e6; color: #14602a; }
+  .est.rechazado { background: #fdecec; color: #a12a2a; }
+  .est.urgente { background: #fdecec; color: #a12a2a; }
+  .aviso { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin: 10px 0; background: #f3f6fa; color: var(--text); }
+  .aviso.ok { background: #e6f6ea; color: #14602a; } .aviso.err { background: #fdecec; color: #a12a2a; } .aviso.warn { background: #fff3d6; color: #8a5a00; }
+  .doclist { list-style: none; margin: 8px 0; font-size: 13px; }
+  .doclist li { display: flex; gap: 10px; align-items: center; padding: 5px 0; border-bottom: 1px dashed var(--border); }
+  .doclist li span.t { color: var(--muted); min-width: 150px; }
+  .doclist .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .docrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .docrow select, .docrow input[type=file] { font: inherit; font-size: 13px; }
+  .check { font-size: 13px; margin: 2px 0; } .check.ok { color: #14602a; } .check.no { color: #a12a2a; }
+  .linkbtn { background: none; border: none; color: #1a5fb4; font: inherit; font-size: 13px; text-decoration: underline; padding: 0; }
+  .linkbtn.rojo { color: #a12a2a; }
+  textarea { font: inherit; font-size: 14px; padding: 9px 10px; border: 1px solid #c9d0dc; border-radius: 8px; width: 100%; min-height: 64px; resize: vertical; }
+  .btn.ok { background: #14802f; border-color: #14802f; } .btn.ok:hover:not(:disabled) { background: #0f6a26; }
+  .btn.no { background: #a12a2a; border-color: #a12a2a; } .btn.no:hover:not(:disabled) { background: #861f1f; }
+  .hero { background: linear-gradient(135deg, var(--navy), #3d4290); color: #fff; border-radius: 14px; padding: 22px 24px; margin: 18px 0; }
+  .hero h3 { font-size: 18px; margin-bottom: 4px; } .hero p { font-size: 13px; opacity: .85; margin-bottom: 14px; }
+  .hero .btn { background: #fff; color: var(--navy); border-color: #fff; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; opacity: .9; margin-top: 12px; }
+
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+  table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.t th { text-align: right; color: var(--muted); font-weight: 600; padding: 8px 8px; border-bottom: 1px solid var(--border); }
+  table.t td { text-align: right; padding: 8px 8px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  table.t th:first-child, table.t td:first-child { text-align: left; }
+  table.t td:last-child, table.t th:last-child { text-align: left; }
+  .rank { list-style: none; font-size: 13px; }
+  .rank li { margin-bottom: 10px; }
+  .rank .row { display: flex; justify-content: space-between; margin-bottom: 3px; color: var(--ink); }
+  .rank .row b { font-variant-numeric: tabular-nums; }
+  .rank .track { height: 6px; background: #e8ecf3; border-radius: 3px; overflow: hidden; }
+  .rank .fill { height: 100%; background: var(--series-1); border-radius: 3px; }
+  .right h4 { margin-top: 4px; }
+
+  /* ---------- Registrar ---------- */
+  #appView.on-registrar .right { display: none; }
+  #appView.on-registrar .content { grid-template-columns: 1fr; }
+  .card-form { background: var(--card); border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(31,37,89,.06); margin-bottom: 16px; }
+  .card-form h3 { font-size: 14px; color: var(--navy); font-weight: 600; margin-bottom: 10px; }
+  .fsec { margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .fsec:last-of-type { border-bottom: none; }
+  .fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 18px; }
+  .fld { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink); }
+  .fld > span { font-weight: 600; color: var(--navy); }
+  .fld input, .fld select, .searchrow input, .fgrid input, .fgrid select {
+    font: inherit; font-size: 14px; padding: 9px 10px; border: 1px solid #c9d0dc; border-radius: 8px; background: #fff; color: var(--ink); min-width: 0;
+  }
+  input:focus, select:focus { outline: 2px solid var(--teal); outline-offset: 1px; border-color: var(--teal); }
+  .hint { font-size: 12px; color: var(--muted); }
+  .ferr { color: #a12a2a; font-size: 12px; font-style: normal; }
+  .ferr:empty { display: none; }
+  .bad { color: #a12a2a; }
+  fieldset { border: none; padding: 0; min-width: 0; }
+  .seg { display: flex; gap: 18px; margin: 4px 0 12px; font-size: 14px; }
+  .seg label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .searchrow { display: flex; gap: 8px; margin-bottom: 8px; }
+  .searchrow input { flex: 1; }
+  .picklist { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; font-size: 14px; }
+  .pick { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
+  .pick:hover { background: #eef3f8; }
+  .pick small { color: var(--muted); }
+  .preview { margin-top: 12px; font-size: 13px; color: var(--muted); background: #f3f6fa; border-radius: 8px; padding: 10px 12px; }
+  .preview b { color: var(--navy); }
+  .actions { display: flex; gap: 10px; margin-top: 6px; }
+  .btn { font: inherit; font-size: 14px; font-weight: 600; padding: 10px 20px; border-radius: 8px; border: 1px solid var(--navy); background: var(--navy); color: #fff; }
+  .btn:hover:not(:disabled) { background: var(--navy-dark); }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  .btn.ghost { background: transparent; color: var(--navy); }
+  .btn.ghost:hover:not(:disabled) { background: #e8ecf5; }
+  .btn.small { padding: 5px 12px; font-size: 12px; }
+  .msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; }
+  .msg ul { margin: 6px 0 0 18px; }
+  .msg.ok { background: #e6f6ea; color: #14602a; }
+  .msg.err { background: #fdecec; color: #a12a2a; }
+  table.t.r th, table.t.r td { text-align: left; }
+  table.t.r th:nth-child(6), table.t.r td:nth-child(6) { text-align: right; }
+  .user-menu .who small.role { display: block; margin-top: 4px; color: var(--teal); }
+
   @media (max-width: 900px) {
     .content { grid-template-columns: 1fr; }
     .right { border-left: none; border-top: 1px solid var(--border); }
@@ -189,10 +310,7 @@
     </div>
       <button id="toggleSide" title="Toggle menu">◀</button>
     </div>
-    <nav>
-      <a href="#home" class="active" data-page="Home"><span class="ico">⌂</span><span class="label">Home</span></a>
-      <a href="#reports" data-page="Reports"><span class="ico">▥</span><span class="label">Reports</span></a>
-    </nav>
+    <nav id="nav"></nav>
   </aside>
 
   <main>
@@ -203,39 +321,80 @@
         <button class="avatar" id="avatarBtn" title="Account">?</button>
       </div>
       <div id="userMenu" class="user-menu hidden">
-        <div class="who"><b id="userName"></b><small id="userEmail"></small></div>
+        <div class="who"><b id="userName"></b><small id="userEmail"></small><small id="userRole" class="role"></small></div>
+        <div id="roleBox" class="hidden" style="padding:8px 0 4px"><small style="display:block;color:var(--muted);margin-bottom:4px">Trabajar como</small><select id="roleSel" style="width:100%;font:inherit;font-size:13px;padding:6px 8px;border:1px solid #c9d0dc;border-radius:6px"></select></div>
         <button id="logoutBtn">Log out</button>
       </div>
     </header>
 
     <div class="content">
       <div class="center">
-        <div id="homePage">
+        <div id="bootMsg" class="msg err hidden" style="margin-top:16px"></div>
+        <div id="homePage" class="hidden">
           <div class="date" id="today"></div>
           <div class="hello" id="hello">Hi!</div>
           <div class="sub">Ready to start your day?</div>
 
-          <div class="cards">
-            <div class="card"><div><div class="bar"></div><div class="name">Users</div></div><span class="pill">— %</span></div>
-            <div class="card"><div><div class="bar"></div><div class="name">Reports</div></div><span class="pill">— %</span></div>
-            <div class="card"><div><div class="bar"></div><div class="name">Token usage</div></div><span class="pill">— %</span></div>
+          <div class="page-title" style="margin-top:22px">Participación de Interbank en créditos hipotecarios MIVIVIENDA – Lima</div>
+          <div class="page-sub">Solo créditos desembolsados · mercado: ticket hasta S/ 250 mil</div>
+          <div class="data-bar"><span id="dataMsg" class="data-msg">Cargando datos…</span><button id="refreshBtn" class="refresh">Actualizar</button></div>
+
+          <div class="cards" id="kpis"></div>
+
+          <div class="chart-card">
+            <h3>Participación mensual de Interbank (%)</h3>
+            <div class="cap">Sobre el total del mercado. Verde ≥ 15 % · Amarillo ≥ 10 % · Rojo &lt; 10 %</div>
+            <div class="chart-box"><canvas id="chShare" aria-label="Participación mensual de Interbank" role="img"></canvas></div>
           </div>
 
-          <div class="tabs">
-            <button class="tab active" data-tab="recent">Recent</button>
-            <button class="tab" data-tab="favorites">Favorites</button>
+          <div class="chart-card">
+            <h3>Créditos desembolsados por mes (Interbank)</h3>
+            <div class="cap">Cantidad de créditos</div>
+            <div class="chart-box" style="height:220px"><canvas id="chCount" aria-label="Créditos desembolsados por mes" role="img"></canvas></div>
           </div>
-          <div class="panel" id="tabPanel">Recent activity is not yet available.</div>
+
+          <div class="chart-card">
+            <h3>Detalle mensual</h3>
+            <div style="overflow-x:auto"><table class="t" id="tblMonthly"></table></div>
+          </div>
         </div>
 
         <div id="reportsPage" class="hidden">
-          <div class="panel" style="margin-top:20px">No reports available yet.</div>
+          <div class="page-title" style="margin-top:20px">Reportes</div>
+          <div class="page-sub" style="margin-bottom:16px">Operaciones de Interbank</div>
+          <div class="grid2">
+            <div class="chart-card">
+              <h3>Operaciones por estado</h3>
+              <div class="cap">Total de operaciones registradas</div>
+              <div class="chart-box" style="height:240px"><canvas id="chEstados" aria-label="Operaciones por estado" role="img"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <h3>Desembolsos por tipo de crédito</h3>
+              <div class="cap">Créditos desembolsados</div>
+              <div class="chart-box" style="height:240px"><canvas id="chTipos" aria-label="Desembolsos por tipo de crédito" role="img"></canvas></div>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Embudo comercial</h3>
+            <div class="cap">De cotización a desembolso</div>
+            <div class="chart-box" style="height:200px"><canvas id="chFunnel" aria-label="Embudo de cotizaciones a desembolsos" role="img"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Últimas operaciones</h3>
+            <div class="cap">Las 15 más recientes (sin datos personales)</div>
+            <div style="overflow-x:auto"><table class="t r" id="tblRecientes"></table></div>
+          </div>
         </div>
+
+        <div id="registrarPage" class="hidden"></div>
+        <div id="clientePage" class="hidden"></div>
+        <div id="solicitudesPage" class="hidden"></div>
       </div>
 
       <div class="right">
-        <h4>Most active</h4><p>No data available.</p>
-        <h4>Top reports (by views) <span>Views</span></h4><p>No data available.</p>
+        <h4>Top distritos</h4>
+        <p style="margin-bottom:10px">Créditos desembolsados</p>
+        <ul class="rank" id="rankDist"></ul>
       </div>
     </div>
   </main>
@@ -291,6 +450,7 @@ function showApp(account) {
   $("userName").textContent = name;
   $("userEmail").textContent = email;
   $("avatarBtn").textContent = initials;
+  startApp();
 
   const d = new Date();
   const day = d.getDate();
@@ -328,6 +488,732 @@ $("logoutBtn").addEventListener("click", () => {
   msalApp.logoutRedirect({ account: msalApp.getActiveAccount() });
 });
 
+/* ===================== DATOS (vienen de la API) ===================== */
+let DATA = null;   // los datos llegan desde /api/dashboard (Azure SQL)
+
+/* ===================== DASHBOARD ===================== */
+const fmtInt = (n) => Math.round(n).toLocaleString("es-PE");
+const fmtPct = (n) => n.toFixed(1) + " %";
+const fmtSoles = (n) => n >= 1e6 ? "S/ " + (n / 1e6).toFixed(1) + " M" : "S/ " + fmtInt(n);
+const SEM = { Verde: "verde", Amarillo: "amarillo", Rojo: "rojo" };
+const charts = [];
+
+function urgenciaTxt(p) {
+  if (!p.en_evaluacion || p.mas_urgente_dias === null) return "Sin pendientes";
+  if (p.mas_urgente_dias < 0) return "Hay solicitudes vencidas (" + Math.abs(p.mas_urgente_dias) + " d)";
+  return "La más urgente vence en " + p.mas_urgente_dias + " d";
+}
+function renderDashboard() {
+  charts.splice(0).forEach(c => c.destroy());
+  const m = DATA.monthly, last = m[m.length - 1], t = DATA.totales;
+  const labels = m.map(x => x.label);
+
+  // KPIs
+  const kpi = (name, value, foot) => '<div class="card"><div><div class="bar"></div><div class="name">' + name + '</div><div class="value">' + value + '</div></div>' + foot + '</div>';
+  document.getElementById("kpis").innerHTML =
+    kpi("Participación " + last.label, fmtPct(last.pct_cant), '<span class="status ' + SEM[last.semaforo] + '"><span class="dot"></span>' + last.semaforo + '</span>') +
+    kpi("Créditos desembolsados", fmtInt(t.desembolsadas), '<span class="pill">de ' + fmtInt(t.operaciones) + ' operaciones</span>') +
+    kpi("Monto desembolsado", fmtSoles(t.monto_desembolsado), '<span class="pill">Ticket prom. ' + fmtSoles(t.ticket_promedio) + '</span>') +
+    (DATA.portal ? kpi("Solicitudes web en evaluación", fmtInt(DATA.portal.en_evaluacion), '<span class="pill">' + urgenciaTxt(DATA.portal) + '</span>') +
+      kpi("Cotizaciones web", fmtInt(DATA.portal.cotizaciones), '<span class="pill">' + fmtInt(DATA.portal.solicitudes) + ' pidieron el crédito</span>') : "");
+
+  // Table (también sirve como vista alternativa de los gráficos)
+  let rows = '<thead><tr><th>Mes</th><th>Interbank</th><th>Mercado</th><th>% cantidad</th><th>% monto</th><th>Semáforo</th></tr></thead><tbody>';
+  m.forEach(x => rows += '<tr><td>' + x.label + '</td><td>' + fmtInt(x.ibk) + '</td><td>' + fmtInt(x.mercado) + '</td><td>' + fmtPct(x.pct_cant) + '</td><td>' + fmtPct(x.pct_monto) + '</td><td><span class="status ' + SEM[x.semaforo] + '"><span class="dot"></span>' + x.semaforo + '</span></td></tr>');
+  document.getElementById("tblMonthly").innerHTML = rows + '</tbody>';
+
+  // Ranking distritos
+  const maxD = Math.max(...DATA.distritos.map(d => d[1]));
+  document.getElementById("rankDist").innerHTML = DATA.distritos.map(d =>
+    '<li><div class="row"><span>' + d[0] + '</span><b>' + fmtInt(d[1]) + '</b></div><div class="track"><div class="fill" style="width:' + (100 * d[1] / maxD) + '%"></div></div></li>').join("");
+
+  document.getElementById("tblRecientes").innerHTML = '<thead><tr><th>N.º</th><th>Fecha</th><th>Distrito</th><th>Tipo</th><th>Estado</th><th>Monto financiado</th></tr></thead><tbody>' +
+    (DATA.recientes || []).map(r => '<tr><td>' + r.id + '</td><td>' + esc(r.fecha) + '</td><td>' + esc(r.distrito) + '</td><td>' + esc(r.tipo) + '</td><td>' + esc(r.estado) + '</td><td>' + fmtSoles(r.monto) + '</td></tr>').join("") + '</tbody>';
+
+  if (typeof Chart === "undefined") return;
+  Chart.defaults.font.family = '"Segoe UI", system-ui, sans-serif';
+  Chart.defaults.color = "#666666";
+  const grid = { color: "#e7e7e7", drawTicks: false }, axis = { color: "#c2c2c2" };
+  const legend = { position: "bottom", labels: { usePointStyle: true, boxWidth: 8, color: "#666666" } };
+  const mk = (id, cfg) => charts.push(new Chart(document.getElementById(id), cfg));
+  const base = { responsive: true, maintainAspectRatio: false };
+
+  // 1) Participación (línea)
+  mk("chShare", {
+    type: "line",
+    data: { labels, datasets: [
+      { label: "% por cantidad", data: m.map(x => x.pct_cant), borderColor: "#257de0", backgroundColor: "#257de0", borderWidth: 2, pointRadius: 4, pointBackgroundColor: "#257de0", pointBorderColor: "#fff", pointBorderWidth: 2, tension: .25 },
+      { label: "% por monto", data: m.map(x => x.pct_monto), borderColor: "#f47230", backgroundColor: "#f47230", borderWidth: 2, pointRadius: 4, pointBackgroundColor: "#f47230", pointBorderColor: "#fff", pointBorderWidth: 2, tension: .25 },
+      { label: "Umbral verde (15 %)", data: labels.map(() => 15), borderColor: "#9c9c9c", borderDash: [6, 4], borderWidth: 1, pointRadius: 0 },
+      { label: "Umbral amarillo (10 %)", data: labels.map(() => 10), borderColor: "#9c9c9c", borderDash: [2, 3], borderWidth: 1, pointRadius: 0 }
+    ] },
+    options: { ...base, interaction: { mode: "index", intersect: false },
+      plugins: { legend, tooltip: { callbacks: { label: c => c.dataset.label + ": " + c.parsed.y.toFixed(2) + " %" } } },
+      scales: { y: { min: 8, max: 16, grid, border: axis, ticks: { callback: v => v + " %" } }, x: { grid: { display: false }, border: axis } } }
+  });
+
+  // 2) Créditos por mes (barras)
+  mk("chCount", {
+    type: "bar",
+    data: { labels, datasets: [{ label: "Créditos desembolsados", data: m.map(x => x.ibk), backgroundColor: "#257de0", borderRadius: 4, borderSkipped: "bottom", maxBarThickness: 36 }] },
+    options: { ...base, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmtInt(c.parsed.y) + " créditos" } } },
+      scales: { y: { beginAtZero: true, grid, border: axis }, x: { grid: { display: false }, border: axis } } }
+  });
+
+  // 3) Estados (barras horizontales)
+  mk("chEstados", {
+    type: "bar",
+    data: { labels: DATA.estados.map(e => e[0]), datasets: [{ label: "Operaciones", data: DATA.estados.map(e => e[1]), backgroundColor: "#257de0", borderRadius: 4, borderSkipped: "left", maxBarThickness: 26 }] },
+    options: { ...base, indexAxis: "y", plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmtInt(c.parsed.x) + " operaciones" } } },
+      scales: { x: { beginAtZero: true, grid, border: axis }, y: { grid: { display: false }, border: axis } } }
+  });
+
+  // 4) Tipo de crédito
+  mk("chTipos", {
+    type: "bar",
+    data: { labels: DATA.tipos.map(e => e[0]), datasets: [{ label: "Desembolsados", data: DATA.tipos.map(e => e[1]), backgroundColor: "#257de0", borderRadius: 4, borderSkipped: "bottom", maxBarThickness: 60 }] },
+    options: { ...base, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmtInt(c.parsed.y) + " créditos" } } },
+      scales: { y: { beginAtZero: true, grid, border: axis }, x: { grid: { display: false }, border: axis } } }
+  });
+
+  // 5) Embudo
+  const fl = ["Cotizaciones", "Operaciones", "Desembolsadas"], fv = [t.cotizaciones, t.operaciones, t.desembolsadas];
+  mk("chFunnel", {
+    type: "bar",
+    data: { labels: fl, datasets: [{ label: "Cantidad", data: fv, backgroundColor: ["#84b9f3", "#338ced", "#1757ac"], borderRadius: 4, borderSkipped: "left", maxBarThickness: 30 }] },
+    options: { ...base, indexAxis: "y", plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmtInt(c.parsed.x) + " (" + (100 * c.parsed.x / fv[0]).toFixed(1) + " % de las cotizaciones)" } } },
+      scales: { x: { beginAtZero: true, grid, border: axis }, y: { grid: { display: false }, border: axis } } }
+  });
+}
+
+async function getIdToken() {
+  const account = msalApp.getActiveAccount();
+  try {
+    const r = await msalApp.acquireTokenSilent({ ...loginRequest, account });
+    return r.idToken;
+  } catch (e) {
+    await msalApp.loginRedirect(loginRequest);   // la sesion expiro: pedir login de nuevo
+    return null;
+  }
+}
+
+function setMsg(text, isError) {
+  const el = document.getElementById("dataMsg");
+  el.textContent = text;
+  el.className = "data-msg" + (isError ? " err" : "");
+}
+
+let loadingData = false;
+async function loadDashboard() {
+  if (loadingData) return;
+  loadingData = true;
+  document.getElementById("refreshBtn").disabled = true;
+  document.getElementById("appView").classList.toggle("nodata", !DATA);
+  if (!DATA) setMsg("Cargando datos…", false);
+  try {
+    DATA = await api("/api/dashboard");
+    document.getElementById("appView").classList.remove("nodata");
+    renderDashboard();
+    setMsg("Datos actualizados a las " + new Date().toLocaleTimeString("es-PE"), false);
+  } catch (e) {
+    setMsg((DATA ? "No se pudo actualizar (se muestran los últimos datos). " : "") + (e.message || "No se pudieron cargar los datos."), true);
+  } finally {
+    loadingData = false;
+    document.getElementById("appView").classList.toggle("nodata", !DATA);
+    document.getElementById("refreshBtn").disabled = false;
+  }
+}
+// Actualiza solo cada 60 s mientras la pestaña esta visible
+setInterval(() => { if (!document.hidden && DATA && ROLE === "gerente") loadDashboard(); }, 60000);
+document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
+
+/* ===================== API + REGISTRAR (formularios) ===================== */
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const todayISO = () => new Date().toLocaleDateString("sv-SE", { timeZone: "America/Lima" });
+const yearsAgoISO = (n) => { const t = todayISO(); return (Number(t.slice(0, 4)) - n) + t.slice(4); };
+
+class ApiError extends Error {
+  constructor(msg, status, campos) { super(msg); this.status = status; this.campos = campos || {}; }
+}
+async function api(path, { method = "GET", body } = {}) {
+  const token = await getIdToken();
+  if (!token) throw new ApiError("Tu sesión venció. Vuelve a iniciar sesión.", 401);
+  const res = await fetch(path, {
+    method,
+    headers: { Authorization: "Bearer " + token, ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(j.error || ("El servidor respondió " + res.status + "."), res.status, j.campos);
+  return j;
+}
+
+
+let CAT = null;          // catalogos (distritos, tipos, estados, mercado)
+let regTab = "credito";
+const REG_TABS = [["credito", "Nuevo crédito"], ["cliente", "Cliente"], ["estado", "Cambiar estado"], ["mercado", "Mercado del mes"]];
+const MESES_N = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+/* ---------- helpers de formulario ---------- */
+const fld = (name, label, control, hint) =>
+  `<label class="fld"><span>${label}</span>${control}${hint ? `<small class="hint">${hint}</small>` : ""}<em class="ferr" data-err="${name}"></em></label>`;
+const inp = (name, type, extra = "") => `<input name="${name}" type="${type}" ${extra}>`;
+const num = (name, extra = "") => inp(name, "number", `data-num="1" inputmode="decimal" ${extra}`);
+const sel = (name, items, ph, extra = "") =>
+  `<select name="${name}" ${extra}>${ph ? `<option value="">${ph}</option>` : ""}${items.map((o) => `<option value="${esc(o.id ?? o.v)}">${esc(o.nombre ?? o.t)}</option>`).join("")}</select>`;
+
+function collect(form) {
+  const out = {};
+  form.querySelectorAll("[name]").forEach((el) => {
+    if (el.hasAttribute("data-nocollect") || el.matches(":disabled")) return;
+    if (el.type === "radio" && !el.checked) return;
+    let v = el.value.trim();
+    v = v === "" ? null : (el.dataset.num ? Number(v) : v);
+    const parts = el.name.split(".");
+    let o = out;
+    parts.slice(0, -1).forEach((k) => { o = (o[k] ??= {}); });
+    o[parts[parts.length - 1]] = v;
+  });
+  return out;
+}
+const clearErr = (form) => form.querySelectorAll(".ferr").forEach((e) => { e.textContent = ""; });
+function regMsg(text, kind, items) {
+  const el = $("regMsg");
+  if (!text) { el.className = "msg hidden"; el.innerHTML = ""; return; }
+  el.className = "msg " + (kind || "");
+  el.innerHTML = esc(text) + (items && items.length ? "<ul>" + items.map((i) => "<li>" + esc(i) + "</li>").join("") + "</ul>" : "");
+  el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function showErr(form, e) {
+  const extra = [];
+  Object.entries(e.campos || {}).forEach(([k, m]) => {
+    const el = form && form.querySelector(`[data-err="${k}"]`);
+    if (el) el.textContent = m; else extra.push(m);
+  });
+  regMsg(e.message || "No se pudo completar la operación.", "err", extra);
+  const first = form && form.querySelector(".ferr:not(:empty)");
+  if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+async function enviar(form, btn, path, body, onOk) {
+  clearErr(form); regMsg("");
+  const label = btn.textContent; btn.disabled = true; btn.textContent = "Guardando…";
+  try { await onOk(await api(path, { method: "POST", body })); }
+  catch (e) { showErr(form, e); }
+  finally { btn.disabled = false; btn.textContent = label; }
+}
+
+/* ---------- pagina ---------- */
+async function openRegistrar() {
+  const box = $("registrarPage");
+  if (!CAT) {
+    box.innerHTML = '<div class="card-form">Cargando formularios…</div>';
+    try { CAT = await api("/api/catalogos"); }
+    catch (e) { box.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
+  }
+  renderRegistrar();
+}
+function renderRegistrar() {
+  $("registrarPage").innerHTML = `
+    <div class="page-title" style="margin-top:20px">Registrar datos</div>
+    <div class="page-sub" style="margin-bottom:14px">Se guardan en la base de datos y quedan auditados con tu usuario. Registra solo los datos personales necesarios.</div>
+    <div class="tabs">${REG_TABS.map(([k, t]) => `<button type="button" class="tab${k === regTab ? " active" : ""}" data-regtab="${k}">${t}</button>`).join("")}</div>
+    <div id="regMsg" class="msg hidden" role="status"></div>
+    <div id="regBody"></div>`;
+  document.querySelectorAll("[data-regtab]").forEach((b) => b.addEventListener("click", () => { regTab = b.dataset.regtab; renderRegistrar(); }));
+  ({ credito: viewCredito, cliente: viewCliente, estado: viewEstado, mercado: viewMercado })[regTab]();
+}
+
+const clienteFields = (p) => `<div class="fgrid">
+  ${fld(p + "tipo_documento", "Tipo de documento", sel(p + "tipo_documento", [{ v: "DNI", t: "DNI" }, { v: "CE", t: "Carné de extranjería" }]))}
+  ${fld(p + "numero_documento", "Número de documento", inp(p + "numero_documento", "text", 'maxlength="12" autocomplete="off"'), "DNI: 8 dígitos · CE: 9 a 12 letras o números")}
+  ${fld(p + "nombre", "Nombres", inp(p + "nombre", "text", 'maxlength="100"'))}
+  ${fld(p + "apellido_paterno", "Apellido paterno", inp(p + "apellido_paterno", "text", 'maxlength="100"'))}
+  ${fld(p + "apellido_materno", "Apellido materno", inp(p + "apellido_materno", "text", 'maxlength="100"'))}
+  ${fld(p + "fecha_nacimiento", "Fecha de nacimiento", inp(p + "fecha_nacimiento", "date", `max="${yearsAgoISO(18)}"`), "Mayor de 18 años")}
+  ${fld(p + "direccion", "Dirección", inp(p + "direccion", "text", 'maxlength="250"'))}
+  ${fld(p + "ingreso", "Ingreso mensual (S/)", num(p + "ingreso", 'min="0" step="0.01"'))}
+</div>`;
+
+/* ---------- 1) Nuevo credito ---------- */
+function viewCredito() {
+  const hoy = todayISO();
+  $("regBody").innerHTML = `<form id="fCredito" class="card-form" novalidate autocomplete="off">
+    <div class="fsec">
+      <h3>1. Cliente</h3>
+      <div class="seg">
+        <label><input type="radio" name="modo" value="existente" data-nocollect checked> Cliente existente</label>
+        <label><input type="radio" name="modo" value="nuevo" data-nocollect> Cliente nuevo</label>
+      </div>
+      <em class="ferr" data-err="cliente"></em>
+      <div id="cliExistente">
+        <div class="searchrow">
+          <input id="cliQ" type="text" data-nocollect placeholder="DNI/CE completo o apellido paterno (mín. 3 letras)" maxlength="40">
+          <button type="button" class="btn ghost" id="cliBuscar">Buscar</button>
+        </div>
+        <div id="cliRes" class="picklist"></div>
+        <input type="hidden" name="cliente_id" data-num="1">
+        <div id="cliSel" class="hint"></div>
+        <em class="ferr" data-err="cliente_id"></em>
+      </div>
+      <fieldset id="cliNuevo" class="hidden" disabled>${clienteFields("cliente.")}</fieldset>
+    </div>
+    <div class="fsec">
+      <h3>2. Vivienda</h3>
+      <div class="fgrid">
+        ${fld("vivienda.ubicacion_id", "Distrito", sel("vivienda.ubicacion_id", CAT.distritos, "Elegir…", 'data-num="1"'))}
+        ${fld("vivienda.direccion", "Dirección del inmueble", inp("vivienda.direccion", "text", 'maxlength="250"'))}
+        ${fld("vivienda.referencia", "Referencia (opcional)", inp("vivienda.referencia", "text", 'maxlength="250"'))}
+        ${fld("vivienda.valor_inmueble", "Valor del inmueble (S/)", num("vivienda.valor_inmueble", 'min="1" step="0.01"'))}
+      </div>
+    </div>
+    <div class="fsec">
+      <h3>3. Cotización y crédito</h3>
+      <div class="fgrid">
+        ${fld("cotizacion.fecha_cotizacion", "Fecha de cotización", inp("cotizacion.fecha_cotizacion", "date", `max="${hoy}" value="${hoy}"`))}
+        ${fld("cotizacion.monto_solicitado", "Monto del crédito (S/)", num("cotizacion.monto_solicitado", 'min="1" step="0.01"'), "Es el monto financiado")}
+        ${fld("operacion.tipo_credito_id", "Tipo de crédito", sel("operacion.tipo_credito_id", CAT.tipos_credito, "Elegir…", 'data-num="1"'))}
+        ${fld("operacion.estado_credito_id", "Estado", sel("operacion.estado_credito_id", CAT.estados, "", 'data-num="1"'))}
+        ${fld("operacion.fecha_operacion", "Fecha de la operación", inp("operacion.fecha_operacion", "date", `max="${hoy}" value="${hoy}"`), "Si es «Desembolsado», cuenta en el mes de esta fecha")}
+        ${fld("operacion.numero_cuotas", "Plazo (cuotas)", sel("operacion.numero_cuotas", [120, 180, 240, 300].map((n) => ({ v: n, t: n + " meses" })), "", 'data-num="1"'))}
+      </div>
+      <div class="preview" id="pv"></div>
+    </div>
+    <div class="actions"><button type="submit" class="btn">Registrar crédito</button><button type="reset" class="btn ghost" id="cReset">Limpiar</button></div>
+  </form>`;
+  const f = $("fCredito");
+  const ev = CAT.estados.find((e) => /evaluaci/i.test(e.nombre));
+  if (ev) f.elements["operacion.estado_credito_id"].value = ev.id;
+  f.elements["operacion.numero_cuotas"].value = "240";
+
+  const setModo = (m) => {
+    $("cliExistente").classList.toggle("hidden", m !== "existente");
+    $("cliNuevo").classList.toggle("hidden", m !== "nuevo");
+    $("cliNuevo").disabled = m !== "nuevo";
+    f.elements["cliente_id"].disabled = m !== "existente";
+  };
+  f.querySelectorAll('input[name="modo"]').forEach((r) => r.addEventListener("change", () => setModo(r.value)));
+
+  const buscar = async () => {
+    const q = $("cliQ").value.trim();
+    $("cliRes").innerHTML = "<small>Buscando…</small>";
+    try {
+      const r = await api("/api/clientes?q=" + encodeURIComponent(q));
+      $("cliRes").innerHTML = r.clientes.length
+        ? r.clientes.map((c) => `<label class="pick"><input type="radio" name="pick" data-nocollect value="${c.cliente_id}" data-label="${esc(c.nombre)} · ${esc(c.tipo_documento)} ${esc(c.documento)}"> ${esc(c.nombre)} <small>${esc(c.tipo_documento)} ${esc(c.documento)} · N.º ${c.cliente_id}</small></label>`).join("")
+        : "<small>Sin resultados. Puedes registrarlo como «Cliente nuevo».</small>";
+    } catch (e) { $("cliRes").innerHTML = `<small class="bad">${esc(e.message)}</small>`; }
+  };
+  $("cliBuscar").addEventListener("click", buscar);
+  $("cliQ").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); buscar(); } });
+  $("cliRes").addEventListener("change", (e) => {
+    if (e.target.name !== "pick") return;
+    f.elements["cliente_id"].value = e.target.value;
+    $("cliSel").textContent = "Seleccionado: " + e.target.dataset.label;
+  });
+
+  const preview = () => {
+    const valor = Number(f.elements["vivienda.valor_inmueble"].value), monto = Number(f.elements["cotizacion.monto_solicitado"].value);
+    const est = CAT.estados.find((e) => String(e.id) === f.elements["operacion.estado_credito_id"].value);
+    const des = est && /desembolsado/i.test(est.nombre);
+    $("pv").innerHTML = valor > 0 && monto > 0
+      ? `Cuota inicial: <b>${monto > valor ? "—" : fmtSoles(valor - monto)}</b> · Monto desembolsado: <b>${fmtSoles(des ? monto : 0)}</b>${monto > valor ? ' <span class="bad">El monto supera el valor del inmueble.</span>' : ""}`
+      : "La cuota inicial (valor − monto) y el monto desembolsado se calculan automáticamente.";
+  };
+  f.addEventListener("input", preview); preview();
+
+  f.addEventListener("reset", () => setTimeout(() => {
+    setModo("existente"); $("cliRes").innerHTML = ""; $("cliSel").textContent = ""; clearErr(f); preview();
+    if (ev) f.elements["operacion.estado_credito_id"].value = ev.id; f.elements["operacion.numero_cuotas"].value = "240";
+  }));
+  f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    enviar(f, f.querySelector('button[type="submit"]'), "/api/creditos", collect(f), async (r) => {
+      f.reset();
+      regMsg(`Crédito N.º ${r.operacion_id} registrado (cliente N.º ${r.cliente_id}).`, "ok", r.advertencias);
+      loadDashboard();
+    });
+  });
+}
+
+/* ---------- 2) Solo cliente ---------- */
+function viewCliente() {
+  $("regBody").innerHTML = `<form id="fCliente" class="card-form" novalidate autocomplete="off">
+    <div class="fsec"><h3>Nuevo cliente</h3>${clienteFields("")}</div>
+    <div class="actions"><button type="submit" class="btn">Registrar cliente</button><button type="reset" class="btn ghost">Limpiar</button></div>
+  </form>`;
+  const f = $("fCliente");
+  f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    enviar(f, f.querySelector('button[type="submit"]'), "/api/clientes", collect(f), async (r) => {
+      f.reset(); regMsg(`Cliente N.º ${r.cliente_id} registrado.`, "ok");
+    });
+  });
+}
+
+/* ---------- 3) Cambiar estado ---------- */
+async function viewEstado() {
+  const box = $("regBody");
+  box.innerHTML = '<div class="card-form">Cargando operaciones…</div>';
+  let r;
+  try { r = await api("/api/operaciones/pendientes"); }
+  catch (e) { box.innerHTML = ""; regMsg(e.message, "err"); return; }
+  const hoy = todayISO();
+  box.innerHTML = `<div class="card-form">
+    <h3>Operaciones en evaluación o aprobadas</h3>
+    <div class="fgrid" style="max-width:520px">
+      <label class="fld"><span>Fecha de desembolso</span><input id="desFecha" type="date" max="${hoy}" value="${hoy}"><small class="hint">Solo se usa al pasar a «Desembolsado»; cuenta en el mes de esta fecha.</small></label>
+    </div>
+    ${r.operaciones.length ? `<div style="overflow-x:auto"><table class="t r"><thead><tr><th>N.º</th><th>Fecha</th><th>Distrito</th><th>Tipo</th><th>Estado</th><th>Monto</th><th>Nuevo estado</th><th></th></tr></thead><tbody>
+    ${r.operaciones.map((o) => `<tr data-op="${o.id}"><td>${o.id}</td><td>${esc(o.fecha)}</td><td>${esc(o.distrito)}</td><td>${esc(o.tipo)}</td><td>${esc(o.estado)}</td><td>${fmtSoles(o.monto)}</td>
+      <td><select>${'<option value="">Elegir…</option>' + o.siguientes.map((s) => `<option value="${s.id}">${esc(s.nombre)}</option>`).join("")}</select></td>
+      <td><button type="button" class="btn small">Aplicar</button></td></tr>`).join("")}
+    </tbody></table></div><small class="hint">Se muestran las 100 más recientes. Los estados Rechazado, Desistido y Desembolsado son finales.</small>`
+      : "<p>No hay operaciones pendientes.</p>"}
+  </div>`;
+  box.querySelectorAll("tr[data-op] button").forEach((btn) => btn.addEventListener("click", async () => {
+    const tr = btn.closest("tr"), id = tr.dataset.op, s = tr.querySelector("select");
+    if (!s.value) return regMsg("Elige el nuevo estado de la operación N.º " + id + ".", "err");
+    const nombre = s.options[s.selectedIndex].text;
+    if (!confirm(`¿Cambiar la operación N.º ${id} a «${nombre}»?\nEste cambio no se puede deshacer desde la página.`)) return;
+    regMsg(""); btn.disabled = true;
+    try {
+      const out = await api(`/api/operaciones/${id}/estado`, { method: "POST", body: { estado_credito_id: Number(s.value), fecha_desembolso: $("desFecha").value || null } });
+      regMsg(`Operación N.º ${id} ahora está «${out.estado}».`, "ok", out.advertencias);
+      loadDashboard(); viewEstado();
+    } catch (e) { showErr(null, e); btn.disabled = false; }
+  }));
+}
+
+/* ---------- 4) Mercado del mes ---------- */
+function viewMercado() {
+  const t = todayISO();
+  $("regBody").innerHTML = `<form id="fMercado" class="card-form" novalidate autocomplete="off">
+    <h3>Mercado MIVIVIENDA Lima (ticket hasta S/ 250 mil)</h3>
+    <p class="hint" style="margin-bottom:10px">Es el total del mercado que usa el indicador de participación. Sin este dato, un mes no aparece en el gráfico.</p>
+    <div class="fgrid">
+      ${fld("anio", "Año", num("anio", 'min="2000" max="2100" step="1"'))}
+      ${fld("mes", "Mes", sel("mes", MESES_N.map((m, i) => ({ v: i + 1, t: m })), "", 'data-num="1"'))}
+      ${fld("cantidad_creditos", "Cantidad de créditos del mercado", num("cantidad_creditos", 'min="1" step="1"'))}
+      ${fld("monto_financiado_total", "Monto financiado total (S/)", num("monto_financiado_total", 'min="1" step="0.01"'))}
+    </div>
+    <div class="preview" id="mercPv"></div>
+    <div class="actions"><button type="submit" class="btn">Guardar mercado</button></div>
+  </form>`;
+  const f = $("fMercado");
+  f.elements["anio"].value = t.slice(0, 4); f.elements["mes"].value = String(Number(t.slice(5, 7)));
+  const prefill = () => {
+    const a = Number(f.elements["anio"].value), m = Number(f.elements["mes"].value);
+    const ex = CAT.mercado.find((x) => x.anio === a && x.mes === m);
+    if (ex) { f.elements["cantidad_creditos"].value = ex.cantidad; f.elements["monto_financiado_total"].value = ex.monto; }
+    $("mercPv").innerHTML = ex ? `Este mes ya tiene datos: al guardar se <b>actualizarán</b>.` : "Este mes aún no tiene datos de mercado: se <b>creará</b>.";
+  };
+  f.elements["anio"].addEventListener("change", prefill); f.elements["mes"].addEventListener("change", prefill); prefill();
+  f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    enviar(f, f.querySelector('button[type="submit"]'), "/api/mercado", collect(f), async (r) => {
+      regMsg("Mercado " + (r.accion === "creado" ? "creado" : "actualizado") + ".", "ok");
+      CAT = await api("/api/catalogos"); prefill(); loadDashboard();
+    });
+  });
+}
+
+/* ===================== ROLES Y NAVEGACIÓN ===================== */
+let ME = null, ROLE = null;
+const ROLE_NAME = { cliente: "Cliente", asesor: "Asesor comercial", gerente: "Gerente" };
+const NAV = {
+  cliente: [["Mi crédito", "clientePage", "◉"]],
+  asesor: [["Solicitudes", "solicitudesPage", "✔"], ["Registrar", "registrarPage", "✚"]],
+  gerente: [["Home", "homePage", "⌂"], ["Reports", "reportsPage", "▥"]],
+};
+const ALL_PAGES = ["homePage", "reportsPage", "registrarPage", "clientePage", "solicitudesPage"];
+
+async function startApp() {
+  try { ME = await api("/api/me"); }
+  catch (e) { $("bootMsg").textContent = e.message || "No se pudo iniciar la sesión."; $("bootMsg").classList.remove("hidden"); return; }
+  $("bootMsg").classList.add("hidden");
+  const roles = ["asesor", "gerente", "cliente"].filter((r) => ME.roles.includes(r));
+  $("roleBox").classList.toggle("hidden", roles.length < 2);
+  $("roleSel").innerHTML = roles.map((r) => `<option value="${r}">${ROLE_NAME[r]}</option>`).join("");
+  let saved = null; try { saved = localStorage.getItem("g6role"); } catch (_) {}
+  setRole(roles.includes(saved) ? saved : roles[0]);
+}
+
+function setRole(r) {
+  ROLE = r;
+  try { localStorage.setItem("g6role", r); } catch (_) {}
+  $("roleSel").value = r;
+  $("userRole").textContent = "Rol: " + ROLE_NAME[r];
+  $("nav").innerHTML = NAV[r].map(([name, , ico]) => `<a href="#${esc(name)}" data-page="${esc(name)}"><span class="ico">${ico}</span><span class="label">${esc(name)}</span></a>`).join("");
+  $("nav").querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); showPage(a.dataset.page); }));
+  showPage(NAV[r][0][0]);
+}
+
+function showPage(page) {
+  const item = NAV[ROLE].find((x) => x[0] === page) || NAV[ROLE][0];
+  $("nav").querySelectorAll("a").forEach((a) => a.classList.toggle("active", a.dataset.page === item[0]));
+  $("pageTitle").textContent = item[0];
+  ALL_PAGES.forEach((id) => $(id).classList.toggle("hidden", id !== item[1]));
+  $("appView").classList.toggle("on-registrar", !["homePage", "reportsPage"].includes(item[1]));
+  if (item[1] === "homePage" || item[1] === "reportsPage") { if (!DATA) loadDashboard(); else charts.forEach((c) => c.resize()); }
+  if (item[1] === "registrarPage") openRegistrar();
+  if (item[1] === "clientePage") openCliente();
+  if (item[1] === "solicitudesPage") openSolicitudes();
+}
+$("roleSel").addEventListener("change", (e) => { $("userMenu").classList.add("hidden"); setRole(e.target.value); });
+
+/* ===================== utilidades del portal ===================== */
+const fmtMoney = (n) => "S/ " + Number(n).toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtFecha = (iso) => iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "—";
+const fmtKB = (b) => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
+const estClass = (e) => ({ "Cotizada": "cotizada", "En evaluación": "evaluacion", "Aprobado": "aprobado", "Rechazado": "rechazado", "Desembolsado": "desembolsado" }[e] || "");
+const cuotaFrancesa = (monto, tea, n) => { const r = Math.pow(1 + tea, 1 / 12) - 1; return (monto * r) / (1 - Math.pow(1 + r, -n)); };
+const fileB64 = (file) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = () => no(new Error("No se pudo leer el archivo.")); r.readAsDataURL(file); });
+function flash(id, text, kind, items) {
+  const el = $(id); if (!el) return;
+  if (!text) { el.className = "msg hidden"; el.innerHTML = ""; return; }
+  el.className = "msg " + (kind || "");
+  el.innerHTML = esc(text) + (items && items.length ? "<ul>" + items.map((i) => "<li>" + esc(i) + "</li>").join("") + "</ul>" : "");
+  el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function correoTxt(c, quien) {
+  if (!c) return "";
+  return c.enviado ? ` Enviamos un correo ${quien}.` : ` Ojo: no se pudo enviar el correo ${quien} (${c.estado === "SIN_CONFIGURAR" ? "el envío de correos aún no está configurado" : "error de envío"}), pero el trámite quedó guardado.`;
+}
+async function verDocumento(id) {
+  const w = window.open("", "_blank");
+  try {
+    const d = await api("/api/documentos/" + id);
+    const bytes = Uint8Array.from(atob(d.contenido_base64), (c) => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: d.mime }));
+    if (w) w.location.href = url; else { const a = document.createElement("a"); a.href = url; a.download = d.nombre; a.click(); }
+    setTimeout(() => URL.revokeObjectURL(url), 120000);
+  } catch (e) { if (w) w.close(); alert(e.message || "No se pudo abrir el documento."); }
+}
+
+/* ===================== CLIENTE: Mi crédito ===================== */
+let CLI = null, CATC = null, CLI_FORM = false, CLI_FLASH = null;
+const CLI_OPEN = new Set();
+
+async function openCliente() {
+  const box = $("clientePage");
+  if (!CLI) box.innerHTML = '<div class="card-form">Cargando…</div>';
+  try {
+    if (!CATC) CATC = await api("/api/catalogos");
+    CLI = await api("/api/mis-solicitudes");
+  } catch (e) { box.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
+  renderCliente();
+}
+
+function renderCliente() {
+  const lista = CLI.solicitudes;
+  if (lista.length && !CLI_OPEN.size) CLI_OPEN.add(lista[0].cotizacion_id);
+  $("clientePage").innerHTML = `
+    <div class="page-title" style="margin-top:20px">Mi crédito hipotecario</div>
+    <div class="page-sub">${CLI.perfil ? "Hola, " + esc(CLI.perfil.nombre) + "." : "Cotiza gratis y solicita tu crédito en línea."}</div>
+    <div id="cliMsg" class="msg hidden" role="status" style="margin-top:12px"></div>
+    ${CLI_FORM ? '<div id="cotBox"></div>' : `<div class="hero"><h3>${lista.length ? "¿Quieres cotizar otra vivienda?" : "Cotiza tu crédito en 2 minutos"}</h3>
+      <p>Te enviamos la cotización estimada por correo. Si te conviene, subes tus documentos y solicitas el crédito desde aquí.</p>
+      <button type="button" class="btn" data-act="nueva">Nueva cotización</button>
+      <div class="steps"><span>① Cotizas</span><span>② Subes documentos</span><span>③ Solicitas</span><span>④ Respuesta en hasta ${CLI.config.respuesta_dias} días por correo</span></div></div>`}
+    ${lista.length ? "<h3 class='page-title' style='margin:18px 0 8px'>Mis solicitudes</h3>" + lista.map(cardCliente).join("") : ""}`;
+  if (CLI_FORM) viewCotForm();
+  if (CLI_FLASH) { flash("cliMsg", CLI_FLASH.t, CLI_FLASH.k, CLI_FLASH.i); CLI_FLASH = null; }
+}
+
+function cardCliente(s) {
+  const reqs = CLI.config.doc_obligatorios;
+  const tipos = s.documentos.map((d) => d.tipo);
+  const cc = s.relacion_cuota_ingreso;
+  const estado = (() => {
+    if (s.estado === "En evaluación") return `<div class="aviso warn"><b>Solicitud recibida el ${fmtFecha(s.fecha_solicitud)}.</b> Te responderemos a más tardar el <b>${fmtFecha(s.fecha_limite)}</b>${s.dias_restantes >= 0 ? ` (quedan ${s.dias_restantes} día${s.dias_restantes === 1 ? "" : "s"})` : ""}. Te avisaremos por correo a ${esc(s.correo)}.</div>`;
+    if (s.estado === "Aprobado") return `<div class="aviso ok"><b>¡Tu crédito fue aprobado!</b> Un asesor se comunicará contigo para el desembolso.${s.motivo ? " Observación: " + esc(s.motivo) : ""}</div>`;
+    if (s.estado === "Rechazado") return `<div class="aviso err"><b>Tu solicitud fue rechazada.</b>${s.motivo ? " Motivo: " + esc(s.motivo) : ""} Puedes generar una nueva cotización.</div>`;
+    if (s.estado === "Cotización vencida") return `<div class="aviso">Esta cotización venció el ${fmtFecha(s.vigencia_hasta)}. Genera una nueva para continuar.</div>`;
+    if (s.estado === "Cotizada") return `<div class="aviso">Cotización vigente hasta el <b>${fmtFecha(s.vigencia_hasta)}</b>. Sube tus documentos y confirma para solicitar el crédito.</div>`;
+    return `<div class="aviso">Estado: ${esc(s.estado)}.</div>`;
+  })();
+  const docs = s.documentos.length ? `<ul class="doclist">${s.documentos.map((d) => `<li><span class="t">${esc(d.tipo)}</span><span class="grow">${esc(d.nombre)} · ${fmtKB(d.tamanio)}</span>
+      <button type="button" class="linkbtn" data-act="ver" data-id="${d.id}">Ver</button>${s.puede_subir_docs ? `<button type="button" class="linkbtn rojo" data-act="quitar" data-id="${d.id}">Quitar</button>` : ""}</li>`).join("")}</ul>` : "";
+  const subir = s.puede_subir_docs ? `
+    ${s.estado === "Cotizada" ? reqs.map((t) => `<div class="check ${tipos.includes(t) ? "ok" : "no"}">${tipos.includes(t) ? "✔" : "✖"} ${esc(t)} (obligatorio)</div>`).join("") : ""}
+    <div class="docrow" data-cot="${s.cotizacion_id}">
+      <select data-f="tipo">${CLI.config.doc_tipos.map((t) => `<option>${esc(t)}</option>`).join("")}</select>
+      <input type="file" data-f="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+      <button type="button" class="btn small ghost" data-act="subir" data-cot="${s.cotizacion_id}">Subir documento</button>
+    </div><small class="hint">PDF, JPG o PNG de hasta ${CLI.config.max_mb} MB.</small>` : "";
+  const confirmar = s.puede_solicitar ? `<div class="actions" style="margin-top:14px"><button type="button" class="btn ok" data-act="solicitar" data-cot="${s.cotizacion_id}" ${s.faltan_documentos.length ? "disabled" : ""}>Sí, deseo solicitar este crédito</button></div>
+    ${s.faltan_documentos.length ? `<small class="hint">Para solicitar falta: ${esc(s.faltan_documentos.join(" y "))}.</small>` : ""}` : "";
+  return `<details class="sol" data-cot="${s.cotizacion_id}" ${CLI_OPEN.has(s.cotizacion_id) ? "open" : ""}>
+    <summary><span class="ttl">Cotización N.º ${s.cotizacion_id}</span><span class="sub">${esc(s.distrito)} · ${fmtMoney(s.monto)}</span><span class="grow"></span><span class="est ${estClass(s.estado)}">${esc(s.estado)}</span></summary>
+    <div class="body">
+      <div class="facts">
+        <div><small>Valor de la vivienda</small><b>${fmtMoney(s.valor)}</b></div>
+        <div><small>Monto a financiar</small><b>${fmtMoney(s.monto)}</b></div>
+        <div><small>Cuota inicial</small><b>${fmtMoney(s.valor - s.monto)}</b></div>
+        <div><small>Plazo</small><b>${s.plazo} meses</b></div>
+        <div><small>Cuota mensual estimada</small><b>${fmtMoney(s.cuota_estimada)}</b></div>
+        <div><small>Tasa referencial (TEA)</small><b>${(s.tasa_anual * 100).toFixed(2)} %</b></div>
+      </div>
+      ${cc !== null && cc > 0.4 && s.estado === "Cotizada" ? `<div class="aviso warn">La cuota estimada equivale al ${Math.round(cc * 100)} % de tu ingreso. Un porcentaje alto puede dificultar la aprobación.</div>` : ""}
+      ${estado}
+      <h3 style="font-size:14px;color:var(--navy);margin:14px 0 4px">Documentos</h3>
+      ${docs || '<small class="hint">Aún no subes documentos.</small>'}${subir}${confirmar}
+      <small class="hint" style="display:block;margin-top:10px">${esc(s.direccion)} · ${esc(s.tipo_credito)} · La cotización es referencial y no constituye una oferta.</small>
+    </div></details>`;
+}
+
+function viewCotForm() {
+  const cfg = CLI.config;
+  const plazos = [60, 120, 180, 240].filter((m) => m >= cfg.plazo_min && m <= cfg.plazo_max).map((m) => ({ v: m, t: `${m / 12} años (${m} meses)` }));
+  $("cotBox").innerHTML = `<form id="fCot" class="card-form" novalidate autocomplete="off" style="margin-top:14px">
+    ${CLI.perfil ? `<div class="fsec"><h3>Tus datos</h3><small class="hint">Usaremos los datos que ya registraste (${esc(CLI.perfil.nombre)}).</small></div>`
+      : `<div class="fsec"><h3>Tus datos</h3>${clienteFields("cliente.")}</div>`}
+    <div class="fsec"><h3>La vivienda</h3><div class="fgrid">
+      ${fld("vivienda.ubicacion_id", "Distrito", sel("vivienda.ubicacion_id", CATC.distritos, "Elegir…"))}
+      ${fld("vivienda.direccion", "Dirección del inmueble", inp("vivienda.direccion", "text", 'maxlength="250"'))}
+      ${fld("vivienda.referencia", "Referencia (opcional)", inp("vivienda.referencia", "text", 'maxlength="250"'))}
+      ${fld("vivienda.valor_inmueble", "Valor de la vivienda (S/)", num("vivienda.valor_inmueble", 'min="0" step="0.01"'))}
+    </div></div>
+    <div class="fsec"><h3>El crédito</h3><div class="fgrid">
+      ${fld("tipo_credito_id", "Tipo de crédito", sel("tipo_credito_id", CATC.tipos_credito, "Elegir…"))}
+      ${fld("monto_solicitado", "Monto que necesitas (S/)", num("monto_solicitado", 'min="0" step="0.01"'), `Hasta el ${Math.round(cfg.max_financiamiento * 100)} % del valor de la vivienda`)}
+      ${fld("numero_cuotas", "Plazo", sel("numero_cuotas", plazos))}
+      ${fld("correo", "Correo para enviarte la cotización", inp("correo", "email", `maxlength="200" value="${esc(ME.email)}"`))}
+    </div><div class="preview" id="cotPrev">Completa el valor y el monto para ver una cuota aproximada.</div></div>
+    <div class="actions"><button type="submit" class="btn">Cotizar y enviar a mi correo</button><button type="button" class="btn ghost" data-act="cancelar">Cancelar</button></div>
+  </form>`;
+  const f = $("fCot");
+  const prev = () => {
+    const v = Number(f.elements["vivienda.valor_inmueble"].value), m = Number(f.elements["monto_solicitado"].value), n = Number(f.elements["numero_cuotas"].value);
+    if (!(v > 0) || !(m > 0)) { $("cotPrev").textContent = "Completa el valor y el monto para ver una cuota aproximada."; return; }
+    const tope = v * cfg.max_financiamiento;
+    $("cotPrev").innerHTML = m > tope + 0.005
+      ? `<span class="bad">El monto supera el ${Math.round(cfg.max_financiamiento * 100)} % del valor (máx. ${fmtMoney(tope)}).</span>`
+      : `Cuota inicial: <b>${fmtMoney(v - m)}</b> · Cuota mensual aprox.: <b>${fmtMoney(cuotaFrancesa(m, cfg.tasa_anual, n))}</b> (TEA referencial ${(cfg.tasa_anual * 100).toFixed(2)} %)`;
+  };
+  f.addEventListener("input", prev); f.addEventListener("change", prev); prev();
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = f.querySelector('button[type="submit"]'); const lbl = btn.textContent;
+    clearErr(f); flash("cliMsg", "");
+    btn.disabled = true; btn.textContent = "Calculando…";
+    try {
+      const r = await api("/api/cotizaciones", { method: "POST", body: collect(f) });
+      CLI_FORM = false; CLI_OPEN.clear(); CLI_OPEN.add(r.cotizacion_id);
+      CLI_FLASH = { k: "ok", t: `Cotización N.º ${r.cotizacion_id} lista: cuota estimada ${fmtMoney(r.cuota_estimada)} al mes.` + correoTxt(r.correo_enviado, "a " + r.correo) + " Sube tus documentos y confirma para solicitar el crédito." };
+      CLI = await api("/api/mis-solicitudes"); renderCliente();
+    } catch (err) {
+      Object.entries(err.campos || {}).forEach(([k, m]) => { const el = f.querySelector(`[data-err="${k}"]`); if (el) el.textContent = m; });
+      flash("cliMsg", err.message || "No se pudo cotizar.", "err");
+      const first = f.querySelector(".ferr:not(:empty)"); if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+    } finally { btn.disabled = false; btn.textContent = lbl; }
+  });
+}
+
+$("clientePage").addEventListener("toggle", (e) => {
+  const d = e.target; if (!d.matches || !d.matches("details.sol")) return;
+  const id = Number(d.dataset.cot); if (d.open) CLI_OPEN.add(id); else CLI_OPEN.delete(id);
+}, true);
+$("clientePage").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act;
+  if (act === "nueva") { CLI_FORM = true; renderCliente(); $("cotBox").scrollIntoView({ behavior: "smooth" }); return; }
+  if (act === "cancelar") { CLI_FORM = false; renderCliente(); return; }
+  if (act === "ver") return verDocumento(b.dataset.id);
+  const run = async (fn, okMsg) => {
+    b.disabled = true; flash("cliMsg", "");
+    try { const r = await fn(); CLI_FLASH = { k: "ok", t: okMsg(r) }; }
+    catch (err) { CLI_FLASH = { k: "err", t: err.message || "No se pudo completar.", i: Object.values(err.campos || {}) }; }
+    try { CLI = await api("/api/mis-solicitudes"); } catch (_) {}
+    renderCliente();
+  };
+  if (act === "subir") {
+    const row = b.closest(".docrow"); const file = row.querySelector('[data-f="file"]').files[0];
+    if (!file) return flash("cliMsg", "Elige un archivo para subir.", "err");
+    if (file.size > CLI.config.max_mb * 1048576) return flash("cliMsg", `El archivo supera ${CLI.config.max_mb} MB.`, "err");
+    if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) return flash("cliMsg", "Solo se aceptan archivos PDF, JPG o PNG.", "err");
+    const tipo = row.querySelector('[data-f="tipo"]').value;
+    b.textContent = "Subiendo…";
+    return run(async () => api(`/api/solicitudes/${b.dataset.cot}/documentos`, { method: "POST", body: { tipo, nombre_archivo: file.name, contenido_base64: await fileB64(file) } }), () => "Documento subido.");
+  }
+  if (act === "quitar") { if (!confirm("¿Quitar este documento?")) return; return run(() => api("/api/documentos/" + b.dataset.id, { method: "DELETE" }), () => "Documento quitado."); }
+  if (act === "solicitar") {
+    if (!confirm("¿Confirmas que deseas solicitar este crédito? Un asesor revisará tu solicitud y tus documentos.")) return;
+    b.textContent = "Enviando…";
+    return run(() => api(`/api/solicitudes/${b.dataset.cot}/enviar`, { method: "POST", body: {} }),
+      (r) => `¡Solicitud enviada con éxito! Recibirás una respuesta en hasta ${CLI.config.respuesta_dias} días (a más tardar el ${fmtFecha(r.fecha_limite)}).` + correoTxt(r.correo_enviado, "de confirmación"));
+  }
+});
+
+/* ===================== ASESOR: Solicitudes ===================== */
+let SOL = null, SOL_VER = "pendientes", SOL_FLASH = null;
+async function openSolicitudes() {
+  const box = $("solicitudesPage");
+  if (!SOL) box.innerHTML = '<div class="card-form">Cargando solicitudes…</div>';
+  try { SOL = await api("/api/solicitudes?ver=" + SOL_VER); }
+  catch (e) { box.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
+  renderSolicitudes();
+}
+function renderSolicitudes() {
+  const l = SOL.solicitudes;
+  $("solicitudesPage").innerHTML = `
+    <div class="page-title" style="margin-top:20px">Solicitudes de crédito</div>
+    <div class="page-sub" style="margin-bottom:12px">Revisa los datos y documentos del cliente y aprueba o rechaza. Se le avisa por correo.</div>
+    <div class="tabs"><button type="button" class="tab${SOL_VER === "pendientes" ? " active" : ""}" data-ver="pendientes">Pendientes</button><button type="button" class="tab${SOL_VER === "todas" ? " active" : ""}" data-ver="todas">Todas (últimas 100)</button>
+      <button type="button" class="btn small ghost" data-act="recargar" style="margin-left:auto">Actualizar</button></div>
+    <div id="solMsg" class="msg hidden" role="status"></div>
+    ${l.length ? l.map(cardAsesor).join("") : `<div class="card-form">${SOL_VER === "pendientes" ? "No hay solicitudes pendientes. 🎉" : "Aún no hay solicitudes."}</div>`}`;
+  if (SOL_FLASH) { flash("solMsg", SOL_FLASH.t, SOL_FLASH.k); SOL_FLASH = null; }
+}
+function cardAsesor(s) {
+  const urg = s.puede_decidir && s.dias_restantes !== null && s.dias_restantes <= 2;
+  const cc = s.relacion_cuota_ingreso;
+  return `<details class="sol" ${s.puede_decidir ? "open" : ""}>
+    <summary><span class="ttl">${esc(s.cliente)}</span><span class="sub">N.º ${s.cotizacion_id} · ${esc(s.distrito)} · ${fmtMoney(s.monto)}</span><span class="grow"></span>
+      ${s.puede_decidir ? `<span class="est ${urg ? "urgente" : "evaluacion"}">${s.dias_restantes < 0 ? "Vencida hace " + Math.abs(s.dias_restantes) + " d" : "Vence en " + s.dias_restantes + " d"}</span>` : ""}
+      <span class="est ${estClass(s.estado)}">${esc(s.estado)}</span></summary>
+    <div class="body">
+      <div class="facts">
+        <div><small>Documento</small><b>${esc(s.documento)}</b></div>
+        <div><small>Ingreso mensual</small><b>${fmtMoney(s.ingreso)}</b></div>
+        <div><small>Correo de contacto</small><b style="font-size:13px">${esc(s.correo)}</b></div>
+        <div><small>Solicitó el</small><b>${fmtFecha(s.fecha_solicitud)}</b></div>
+        <div><small>Responder antes del</small><b>${fmtFecha(s.fecha_limite)}</b></div>
+        <div><small>Tipo de crédito</small><b style="font-size:13px">${esc(s.tipo_credito)}</b></div>
+        <div><small>Vivienda</small><b style="font-size:13px">${esc(s.direccion)}, ${esc(s.distrito)}</b></div>
+        <div><small>Valor / cuota inicial</small><b>${fmtMoney(s.valor)} / ${fmtMoney(s.valor - s.monto)}</b></div>
+        <div><small>Monto a financiar</small><b>${fmtMoney(s.monto)}</b></div>
+        <div><small>Plazo · cuota estimada</small><b>${s.plazo} m · ${fmtMoney(s.cuota_estimada)}</b></div>
+        <div><small>Cuota / ingreso</small><b class="${cc > 0.4 ? "bad" : ""}">${cc === null ? "—" : Math.round(cc * 100) + " %"}</b></div>
+      </div>
+      ${cc > 0.4 ? '<div class="aviso warn">La cuota supera el 40 % del ingreso declarado.</div>' : ""}
+      <h3 style="font-size:14px;color:var(--navy);margin:8px 0 4px">Documentos del cliente</h3>
+      ${s.documentos.length ? `<ul class="doclist">${s.documentos.map((d) => `<li><span class="t">${esc(d.tipo)}</span><span class="grow">${esc(d.nombre)} · ${fmtKB(d.tamanio)}</span><button type="button" class="linkbtn" data-act="ver" data-id="${d.id}">Abrir</button></li>`).join("")}</ul>` : '<small class="hint">Sin documentos.</small>'}
+      ${s.puede_decidir ? `<div data-cot="${s.cotizacion_id}" style="margin-top:12px"><label class="fld"><span>Motivo u observación</span><textarea maxlength="500" placeholder="Obligatorio para rechazar (el cliente lo recibirá por correo). Opcional al aprobar."></textarea></label>
+        <div class="actions"><button type="button" class="btn ok" data-act="aprobar">Aprobar</button><button type="button" class="btn no" data-act="rechazar">Rechazar</button></div></div>`
+      : `<div class="aviso ${s.estado === "Rechazado" ? "err" : "ok"}" style="margin-top:10px">Resuelta el ${fmtFecha(s.fecha_decision)}${s.motivo ? " · " + esc(s.motivo) : ""}</div>`}
+    </div></details>`;
+}
+$("solicitudesPage").addEventListener("click", async (e) => {
+  const v = e.target.closest("[data-ver]");
+  if (v) { SOL_VER = v.dataset.ver; SOL = null; return openSolicitudes(); }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  if (b.dataset.act === "recargar") { SOL = null; return openSolicitudes(); }
+  if (b.dataset.act === "ver") return verDocumento(b.dataset.id);
+  if (b.dataset.act !== "aprobar" && b.dataset.act !== "rechazar") return;
+  const box = b.closest("[data-cot]"), id = box.dataset.cot;
+  const decision = b.dataset.act === "aprobar" ? "Aprobado" : "Rechazado";
+  const motivo = box.querySelector("textarea").value.trim();
+  if (decision === "Rechazado" && motivo.length < 5) return flash("solMsg", "Escribe el motivo del rechazo (mínimo 5 caracteres): el cliente lo recibirá por correo.", "err");
+  if (!confirm(`¿${decision === "Aprobado" ? "Aprobar" : "Rechazar"} la solicitud N.º ${id}? Se enviará un correo al cliente y no se puede deshacer.`)) return;
+  box.querySelectorAll("button").forEach((x) => { x.disabled = true; });
+  try {
+    const r = await api(`/api/solicitudes/${id}/decision`, { method: "POST", body: { decision, motivo: motivo || null } });
+    SOL_FLASH = { k: "ok", t: `Solicitud N.º ${id}: ${decision.toLowerCase()}.` + correoTxt(r.correo_enviado, "al cliente") };
+  } catch (err) { SOL_FLASH = { k: "err", t: err.message || "No se pudo registrar la decisión." }; }
+  SOL = null; openSolicitudes();
+});
+
 /* ---------- UI ---------- */
 $("avatarBtn").addEventListener("click", (e) => { e.stopPropagation(); $("userMenu").classList.toggle("hidden"); });
 document.addEventListener("click", (e) => { if (!$("userMenu").contains(e.target)) $("userMenu").classList.add("hidden"); });
@@ -335,20 +1221,6 @@ $("toggleSide").addEventListener("click", () => {
   $("appView").classList.toggle("collapsed");
   $("toggleSide").textContent = $("appView").classList.contains("collapsed") ? "▶" : "◀";
 });
-document.querySelectorAll("nav a").forEach(a => a.addEventListener("click", (e) => {
-  e.preventDefault();
-  document.querySelectorAll("nav a").forEach(x => x.classList.remove("active"));
-  a.classList.add("active");
-  const page = a.dataset.page;
-  $("pageTitle").textContent = page;
-  $("homePage").classList.toggle("hidden", page !== "Home");
-  $("reportsPage").classList.toggle("hidden", page !== "Reports");
-}));
-document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
-  document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
-  t.classList.add("active");
-  $("tabPanel").textContent = t.dataset.tab === "recent" ? "Recent activity is not yet available." : "No favorites yet.";
-}));
 
 init();
 </script>
