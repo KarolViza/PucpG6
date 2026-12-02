@@ -588,8 +588,12 @@ function renderDashboard() {
 
 async function getIdToken() {
   const account = msalApp.getActiveAccount();
+  const vigente = (t) => { try { return JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp * 1000 > Date.now() + 60000; } catch (_) { return false; } };
   try {
-    const r = await msalApp.acquireTokenSilent({ ...loginRequest, account });
+    let r = await msalApp.acquireTokenSilent({ ...loginRequest, account });
+    // Si el ID token guardado ya vencio, se pide uno nuevo.
+    if (!vigente(r.idToken)) r = await msalApp.acquireTokenSilent({ ...loginRequest, account, forceRefresh: true });
+    if (!vigente(r.idToken)) throw new Error("idToken vencido");
     return r.idToken;
   } catch (e) {
     await msalApp.loginRedirect(loginRequest);   // la sesion expiro: pedir login de nuevo

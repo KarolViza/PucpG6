@@ -44,7 +44,9 @@ async function authenticate(authHeader, opts = {}) {
     });
     claims = res.payload;
   } catch (e) {
-    return { ok: false, status: 401, error: "Sesion no valida o vencida. Vuelve a iniciar sesion." };
+    // Se indica el motivo tecnico (solo el codigo, nunca el token) para poder diagnosticar la configuracion.
+    const motivo = [e && e.code, e && e.claim, e && e.reason].filter(Boolean).join(" / ") || (e && e.message) || "desconocido";
+    return { ok: false, status: 401, error: "Sesion no valida o vencida. Vuelve a iniciar sesion. (Motivo: " + String(motivo).slice(0, 120) + ")" };
   }
 
   const email = String(claims.preferred_username || claims.email || "").trim().toLowerCase();
