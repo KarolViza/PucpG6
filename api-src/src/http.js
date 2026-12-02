@@ -16,6 +16,16 @@ function mapError(e) {
   if (n === 547) return { status: 400, body: { error: "Los datos no cumplen las reglas de la base de datos (revisa montos y referencias)." } };
   if (n === 1205) return { status: 503, body: { error: "Hubo un conflicto temporal. Intenta de nuevo." } };
   if ([229, 230, 262, 297].includes(n)) return { status: 500, body: { error: "La API no tiene permisos en la base de datos. Revisa el script de configuración." } };
+  // Errores de conexion / configuracion de la base: se explica la causa (solo codigos, nunca claves).
+  const code = (e && (e.code || (e.originalError && e.originalError.code))) || "";
+  const det = [code, n].filter(Boolean).join(" ");
+  if (code === "ELOGIN" || n === 18456) return { status: 500, body: { error: `No se pudo iniciar sesión en la base de datos. Revisa SQL_USER y SQL_PASSWORD en las variables de entorno y que el usuario exista (script SQL). [${det}]` } };
+  if (n === 40615 || n === 40914) return { status: 500, body: { error: `El firewall del servidor SQL no permite esta conexión. Activa «Permitir servicios de Azure». [${det}]` } };
+  if (n === 40613 || n === 40197 || n === 40501) return { status: 503, body: { error: `La base de datos no está disponible (puede estar despertando). Reintenta en un minuto. [${det}]` } };
+  if (code === "ESOCKET" || code === "ETIMEOUT" || code === "ECONNCLOSED" || code === "ENOTFOUND") return { status: 500, body: { error: `No se pudo conectar al servidor SQL. Revisa SQL_SERVER y el firewall. [${det}]` } };
+  if (n === 208) return { status: 500, body: { error: `Faltan tablas en la base: ejecuta el script 1_configurar_base_de_datos.sql completo. [${det}]` } };
+  if (n === 4060) return { status: 500, body: { error: `El nombre de la base (SQL_DATABASE) no existe o el usuario no tiene acceso. [${det}]` } };
+  if (det) return { status: 500, body: { error: `Error de base de datos. [${det}] ${String((e && e.message) || "").slice(0, 140)}` } };
   return null;
 }
 
