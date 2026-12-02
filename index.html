@@ -644,7 +644,7 @@ async function api(path, { method = "GET", body } = {}) {
   if (!token) throw new ApiError("Tu sesión venció. Vuelve a iniciar sesión.", 401);
   const res = await fetch(path, {
     method,
-    headers: { Authorization: "Bearer " + token, ...(body ? { "Content-Type": "application/json" } : {}) },
+    headers: { "X-Id-Token": token, ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
   const j = await res.json().catch(() => ({}));
