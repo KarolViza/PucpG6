@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Core Analitica</title>
+<title>PUCP Grupo 6</title>
 <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.28.1/lib/msal-browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
@@ -119,7 +119,7 @@
   .user-menu button:hover { background: #f3f5f9; }
 
   .content { display: grid; grid-template-columns: 1fr 260px; flex: 1; }
-  .center { padding: 10px 28px 28px; }
+  .center { padding: 10px 28px 28px; min-width: 0; }
   .right { border-left: 1px solid var(--border); padding: 22px 20px; font-size: 14px; }
   .right h4 { color: var(--navy); font-size: 14px; display: flex; justify-content: space-between; margin: 0 0 6px; }
   .right p { color: var(--muted); margin-bottom: 22px; }
@@ -159,8 +159,7 @@
   .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px; border-radius: 10px; background: #eef1f6; color: var(--ink); align-self: flex-start; }
   .status .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
   .status.verde .dot { background: #0aac23; } .status.amarillo .dot { background: #fbb315; } .status.rojo .dot { background: #dc3c3d; }
-  #appView.nodata .cards, #appView.nodata .chart-card { display: none; }
-  #appView.nodata .right { visibility: hidden; }
+  #appView.nodata #homePage .cards, #appView.nodata #homePage .chart-card, #appView.nodata #homePage .gauge { display: none; }
   .data-bar { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
   .data-msg { font-size: 12px; color: var(--muted); }
   .data-msg.err { color: #a12a2a; background: #fdecec; padding: 6px 10px; border-radius: 8px; }
@@ -172,6 +171,7 @@
   .chart-card .cap { font-size: 12px; color: var(--muted); margin: 2px 0 10px; }
   .chart-box { position: relative; height: 260px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid2 > *, .chart-card, .chart-box { min-width: 0; }
 
   /* ---------- Portal: cliente / asesor ---------- */
   .sol { background: var(--card); border-radius: 12px; box-shadow: 0 1px 3px rgba(31,37,89,.06); margin-bottom: 14px; }
@@ -212,6 +212,7 @@
   .steps { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; opacity: .9; margin-top: 12px; }
 
   @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .center { padding: 10px 14px 24px; } header { padding: 14px 14px; } .gauge { padding: 16px 16px 14px; } .gauge .g-num { font-size: 44px; } .g-scale { font-size: 11px; } }
   table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
   table.t th { text-align: right; color: var(--muted); font-weight: 600; padding: 8px 8px; border-bottom: 1px solid var(--border); }
   table.t td { text-align: right; padding: 8px 8px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
@@ -224,6 +225,52 @@
   .rank .track { height: 6px; background: #e8ecf3; border-radius: 3px; overflow: hidden; }
   .rank .fill { height: 100%; background: var(--series-1); border-radius: 3px; }
   .right h4 { margin-top: 4px; }
+
+  /* ---------- Semaforo (medidor) ---------- */
+  .gauge { background: linear-gradient(135deg, var(--navy-dark), #35399a); color: #fff; border-radius: 14px; padding: 20px 24px 18px; margin-bottom: 16px; }
+  .gauge .g-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .gauge .g-title { font-size: 12px; letter-spacing: .08em; color: #bcd9ee; text-transform: uppercase; padding-top: 4px; }
+  .gauge .g-sel { font: inherit; font-size: 12px; padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.12); color: #fff; }
+  .gauge .g-sel option { color: var(--text); }
+  .gauge .g-val { display: flex; align-items: center; gap: 14px; margin: 6px 0 20px; flex-wrap: wrap; }
+  .gauge .g-num { font-size: 56px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .gauge .g-pill { font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 14px; color: #1d2340; }
+  .gauge .g-pill.verde { background: #6fdc84; } .gauge .g-pill.amarillo { background: #fbb315; } .gauge .g-pill.rojo { background: #ff9a9b; }
+  .g-bar { position: relative; height: 14px; display: flex; gap: 2px; margin: 0 10px; }
+  .g-bar i { display: block; height: 100%; }
+  .g-bar .r { width: 50%; background: #dc3c3d; border-radius: 7px 0 0 7px; }
+  .g-bar .y { width: 25%; background: #fbb315; }
+  .g-bar .v { width: 25%; background: #0aac23; border-radius: 0 7px 7px 0; }
+  .g-mark { position: absolute; top: 50%; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 4px solid var(--navy-dark); transform: translate(-50%, -50%); box-shadow: 0 0 0 2px #fff; }
+  .g-scale { position: relative; height: 16px; margin: 10px 10px 14px; font-size: 12px; color: #bcd9ee; }
+  .g-scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .g-scale span:first-child { transform: none; } .g-scale span:last-child { transform: translateX(-100%); }
+  .g-leg { list-style: none; display: grid; gap: 6px; font-size: 13px; }
+  .g-leg li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; border: 1px solid transparent; }
+  .g-leg li.on { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.28); }
+  .g-leg .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+  .g-leg .nm { font-weight: 700; } .g-leg .st { margin-left: auto; color: #bcd9ee; }
+  .g-foot { margin-top: 12px; font-size: 12px; color: #bcd9ee; }
+
+  /* ---------- Filtros de reportes ---------- */
+  .filters { background: var(--card); border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(31,37,89,.06); margin-bottom: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 12px; align-items: end; }
+  .filters .f label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  .filters .f input, .filters .f select { width: 100%; font: inherit; font-size: 13px; padding: 7px 8px; border: 1px solid #c9d0dc; border-radius: 8px; background: #fff; color: var(--text); }
+  .f-presets { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .f-presets button { font-size: 12px; padding: 4px 12px; border-radius: 14px; border: 1px solid var(--teal); background: transparent; color: #2f8794; cursor: pointer; }
+  .f-presets button:hover { background: var(--teal); color: #fff; }
+  .f-presets .clear { border-color: #c9d0dc; color: var(--muted); margin-left: auto; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; min-height: 24px; }
+  .chip { font-size: 12px; background: var(--teal-soft); color: var(--navy); padding: 3px 10px; border-radius: 10px; border: none; }
+  button.chip { cursor: pointer; } button.chip:hover { background: #c3e3e8; }
+  .f-note { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .cards.sm .card { min-height: 112px; padding-top: 18px; }
+  .cards.sm { margin: 14px 0; }
+  .cards.sm .card .value { font-size: 24px; }
+  .chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .chart-head .tabs { margin-bottom: 8px; }
+  .tab.sm { padding: 4px 14px; font-size: 12px; cursor: pointer; }
+  .empty-note { background: #fff7e0; color: #6b5200; border-radius: 10px; padding: 12px 16px; font-size: 13px; margin-bottom: 14px; }
 
   /* ---------- Registrar ---------- */
   #appView.on-registrar .right { display: none; }
@@ -341,6 +388,8 @@
 
           <div class="cards" id="kpis"></div>
 
+          <div id="gaugeHome"></div>
+
           <div class="chart-card">
             <h3>Participación mensual de Interbank (%)</h3>
             <div class="cap">Sobre el total del mercado. Verde ≥ 15 % · Amarillo ≥ 10 % · Rojo &lt; 10 %</div>
@@ -348,9 +397,12 @@
           </div>
 
           <div class="chart-card">
-            <h3>Créditos desembolsados por mes (Interbank)</h3>
-            <div class="cap">Cantidad de créditos</div>
-            <div class="chart-box" style="height:220px"><canvas id="chCount" aria-label="Créditos desembolsados por mes" role="img"></canvas></div>
+            <div class="chart-head">
+              <div><h3>Evolución del mercado y de Interbank</h3>
+                <div class="cap">Créditos MIVIVIENDA desembolsados en Lima (ticket hasta S/ 250 mil)</div></div>
+              <div class="tabs" id="mercTabsHome"><button class="tab sm active" data-m="cant">Cantidad</button><button class="tab sm" data-m="monto">Monto</button></div>
+            </div>
+            <div class="chart-box" style="height:260px"><canvas id="chMercHome" aria-label="Evolución mensual del mercado y de Interbank" role="img"></canvas></div>
           </div>
 
           <div class="chart-card">
@@ -361,28 +413,62 @@
 
         <div id="reportsPage" class="hidden">
           <div class="page-title" style="margin-top:20px">Reportes</div>
-          <div class="page-sub" style="margin-bottom:16px">Operaciones de Interbank</div>
-          <div class="grid2">
+          <div class="page-sub" style="margin-bottom:12px">Operaciones de Interbank y evolución del mercado</div>
+
+          <div class="filters" id="repFilters" role="group" aria-label="Filtros de reportes">
+            <div class="f"><label for="fDesde">Desde</label><input type="date" id="fDesde"></div>
+            <div class="f"><label for="fHasta">Hasta</label><input type="date" id="fHasta"></div>
+            <div class="f"><label for="fDepto">Departamento</label><select id="fDepto"><option value="">Todos</option></select></div>
+            <div class="f"><label for="fDist">Distrito</label><select id="fDist"><option value="">Todos</option></select></div>
+            <div class="f"><label for="fEstado">Estado</label><select id="fEstado"><option value="">Todos</option></select></div>
+          </div>
+          <div class="f-presets" id="repPresets">
+            <span>Periodo rápido:</span>
+            <button type="button" data-p="all">Todo</button>
+            <button type="button" data-p="1">Último mes</button>
+            <button type="button" data-p="3">Últimos 3 meses</button>
+            <button type="button" data-p="6">Últimos 6 meses</button>
+            <button type="button" class="clear" id="fClear">Limpiar filtros</button>
+          </div>
+          <div class="chips" id="repChips" aria-live="polite"></div>
+          <div class="f-note">El mercado se publica por mes para todo Lima: la participación y la evolución del mercado solo cambian con el periodo. El embudo ignora el estado.</div>
+          <div class="data-bar"><span id="repMsg" class="data-msg">Cargando datos…</span><button id="repRefresh" class="refresh">Actualizar</button></div>
+
+          <div id="repBody" class="hidden">
+            <div class="cards sm" id="repKpis"></div>
+            <div id="repEmpty" class="empty-note hidden">No hay datos con estos filtros. Prueba ampliando el periodo o quitando algún filtro.</div>
+            <div id="gaugeRep"></div>
             <div class="chart-card">
-              <h3>Operaciones por estado</h3>
-              <div class="cap">Total de operaciones registradas</div>
-              <div class="chart-box" style="height:240px"><canvas id="chEstados" aria-label="Operaciones por estado" role="img"></canvas></div>
+              <div class="chart-head">
+                <div><h3>Evolución del mercado y de Interbank</h3>
+                  <div class="cap">Meses del periodo elegido · mercado de Lima (ticket hasta S/ 250 mil)</div></div>
+                <div class="tabs" id="mercTabsRep"><button class="tab sm active" data-m="cant">Cantidad</button><button class="tab sm" data-m="monto">Monto</button></div>
+              </div>
+              <div class="chart-box" style="height:260px"><canvas id="chMercRep" aria-label="Evolución mensual del mercado y de Interbank en el periodo" role="img"></canvas></div>
+              <div style="overflow-x:auto;margin-top:8px"><table class="t" id="tblMercRep"></table></div>
+            </div>
+            <div class="grid2">
+              <div class="chart-card">
+                <h3>Operaciones por estado</h3>
+                <div class="cap">Con los filtros de periodo, departamento y distrito</div>
+                <div class="chart-box" style="height:240px"><canvas id="chEstados" aria-label="Operaciones por estado" role="img"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <h3>Operaciones por tipo de crédito</h3>
+                <div class="cap">Con todos los filtros</div>
+                <div class="chart-box" style="height:240px"><canvas id="chTipos" aria-label="Operaciones por tipo de crédito" role="img"></canvas></div>
+              </div>
             </div>
             <div class="chart-card">
-              <h3>Desembolsos por tipo de crédito</h3>
-              <div class="cap">Créditos desembolsados</div>
-              <div class="chart-box" style="height:240px"><canvas id="chTipos" aria-label="Desembolsos por tipo de crédito" role="img"></canvas></div>
+              <h3>Embudo comercial</h3>
+              <div class="cap">De cotización a desembolso</div>
+              <div class="chart-box" style="height:200px"><canvas id="chFunnel" aria-label="Embudo de cotizaciones a desembolsos" role="img"></canvas></div>
             </div>
-          </div>
-          <div class="chart-card">
-            <h3>Embudo comercial</h3>
-            <div class="cap">De cotización a desembolso</div>
-            <div class="chart-box" style="height:200px"><canvas id="chFunnel" aria-label="Embudo de cotizaciones a desembolsos" role="img"></canvas></div>
-          </div>
-          <div class="chart-card">
-            <h3>Últimas operaciones</h3>
-            <div class="cap">Las 15 más recientes (sin datos personales)</div>
-            <div style="overflow-x:auto"><table class="t r" id="tblRecientes"></table></div>
+            <div class="chart-card">
+              <h3>Últimas operaciones</h3>
+              <div class="cap">Las 15 más recientes según los filtros (sin datos personales)</div>
+              <div style="overflow-x:auto"><table class="t r" id="tblRecientes"></table></div>
+            </div>
           </div>
         </div>
 
@@ -393,8 +479,8 @@
 
       <div class="right">
         <h4>Top distritos</h4>
-        <p style="margin-bottom:10px">Créditos desembolsados</p>
-        <ul class="rank" id="rankDist"></ul>
+        <p style="margin-bottom:10px" id="rankCap">Créditos desembolsados</p>
+        <ul class="rank" id="rankDist"><li style="color:var(--muted)">Cargando…</li></ul>
       </div>
     </div>
   </main>
@@ -522,13 +608,8 @@ function renderDashboard() {
   m.forEach(x => rows += '<tr><td>' + x.label + '</td><td>' + fmtInt(x.ibk) + '</td><td>' + fmtInt(x.mercado) + '</td><td>' + fmtPct(x.pct_cant) + '</td><td>' + fmtPct(x.pct_monto) + '</td><td><span class="status ' + SEM[x.semaforo] + '"><span class="dot"></span>' + x.semaforo + '</span></td></tr>');
   document.getElementById("tblMonthly").innerHTML = rows + '</tbody>';
 
-  // Ranking distritos
-  const maxD = Math.max(...DATA.distritos.map(d => d[1]));
-  document.getElementById("rankDist").innerHTML = DATA.distritos.map(d =>
-    '<li><div class="row"><span>' + d[0] + '</span><b>' + fmtInt(d[1]) + '</b></div><div class="track"><div class="fill" style="width:' + (100 * d[1] / maxD) + '%"></div></div></li>').join("");
-
-  document.getElementById("tblRecientes").innerHTML = '<thead><tr><th>N.º</th><th>Fecha</th><th>Distrito</th><th>Tipo</th><th>Estado</th><th>Monto financiado</th></tr></thead><tbody>' +
-    (DATA.recientes || []).map(r => '<tr><td>' + r.id + '</td><td>' + esc(r.fecha) + '</td><td>' + esc(r.distrito) + '</td><td>' + esc(r.tipo) + '</td><td>' + esc(r.estado) + '</td><td>' + fmtSoles(r.monto) + '</td></tr>').join("") + '</tbody>';
+  renderGaugeHome();
+  if (!$("homePage").classList.contains("hidden")) renderRank(DATA.distritos, "Créditos desembolsados");
 
   if (typeof Chart === "undefined") return;
   Chart.defaults.font.family = '"Segoe UI", system-ui, sans-serif';
@@ -552,37 +633,227 @@ function renderDashboard() {
       scales: { y: { min: 8, max: 16, grid, border: axis, ticks: { callback: v => v + " %" } }, x: { grid: { display: false }, border: axis } } }
   });
 
-  // 2) Créditos por mes (barras)
-  mk("chCount", {
-    type: "bar",
-    data: { labels, datasets: [{ label: "Créditos desembolsados", data: m.map(x => x.ibk), backgroundColor: "#257de0", borderRadius: 4, borderSkipped: "bottom", maxBarThickness: 36 }] },
-    options: { ...base, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmtInt(c.parsed.y) + " créditos" } } },
-      scales: { y: { beginAtZero: true, grid, border: axis }, x: { grid: { display: false }, border: axis } } }
-  });
+  // 2) Evolución del mercado y de Interbank
+  drawMercado("chMercHome", DATA.monthly, mercModoHome, charts);
+}
 
-  // 3) Estados (barras horizontales)
+/* ===================== SEMÁFORO + MERCADO + REPORTES CON FILTROS ===================== */
+const MES_LARGO = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SETIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
+const ZONA = { Verde: ["verde", "zona verde", "✓"], Amarillo: ["amarillo", "zona amarilla", "!"], Rojo: ["rojo", "zona roja", "▼"] };
+const CHG = { color: "#e7e7e7", drawTicks: false }, CHA = { color: "#c2c2c2" };
+const CHL = { position: "bottom", labels: { usePointStyle: true, boxWidth: 8, color: "#666666" } };
+const CHB = { responsive: true, maintainAspectRatio: false };
+function chartInit() {
+  if (typeof Chart === "undefined") return false;
+  Chart.defaults.font.family = '"Segoe UI", system-ui, sans-serif';
+  Chart.defaults.color = "#666666";
+  return true;
+}
+
+// Medidor del semáforo: 0-10 % rojo, 10-15 % amarillo, 15 % o más verde (meta). Escala hasta 20 %.
+function gaugeHTML(m, sel) {
+  if (!m) return '<div class="gauge"><div class="g-title">Participación</div><p style="margin-top:10px;color:#bcd9ee">No hay datos de mercado para el periodo elegido.</p></div>';
+  const [cls, txt, ico] = ZONA[m.semaforo];
+  const pos = Math.max(0, Math.min(100, (m.pct_cant / 20) * 100));
+  const filas = [["Verde", "Verde · ≥ 15 %", "Meta alcanzada", "#0aac23"], ["Amarillo", "Amarilla · ≥ 10 % y < 15 %", "En proceso", "#fbb315"], ["Rojo", "Roja · < 10 %", "Participación baja", "#dc3c3d"]];
+  return '<div class="gauge">' +
+    '<div class="g-top"><div class="g-title">Participación · ' + MES_LARGO[m.mes - 1] + " " + m.anio + "</div>" + (sel || "") + "</div>" +
+    '<div class="g-val"><span class="g-num">' + m.pct_cant.toFixed(2) + '%</span><span class="g-pill ' + cls + '">' + ico + " " + txt + "</span></div>" +
+    '<div class="g-bar" role="img" aria-label="Participación ' + m.pct_cant.toFixed(2) + " %, " + txt + '. Verde desde 15 %, amarillo desde 10 %."><i class="r"></i><i class="y"></i><i class="v"></i><span class="g-mark" style="left:' + pos + '%"></span></div>' +
+    '<div class="g-scale"><span style="left:0">0%</span><span style="left:50%">10%</span><span style="left:75%">Meta 15%</span><span style="left:100%">20%+</span></div>' +
+    '<ul class="g-leg">' + filas.map((f) => '<li class="' + (f[0] === m.semaforo ? "on" : "") + '"><span class="sw" style="background:' + f[3] + '"></span><span class="nm">' + f[1] + '</span><span class="st">' + f[2] + "</span></li>").join("") + "</ul>" +
+    '<div class="g-foot">' + fmtInt(m.ibk) + " créditos de Interbank sobre " + fmtInt(m.mercado) + " del mercado (" + m.pct_monto.toFixed(2) + " % por monto)</div></div>";
+}
+
+let gaugePicked = null;
+function renderGaugeHome() {
+  const m = DATA.monthly;
+  if (!m.length) { $("gaugeHome").innerHTML = gaugeHTML(null); return; }
+  const i = gaugePicked !== null && gaugePicked < m.length ? gaugePicked : m.length - 1;
+  const sel = '<select class="g-sel" id="gSel" aria-label="Mes de la participación">' + m.map((x, k) => '<option value="' + k + '"' + (k === i ? " selected" : "") + ">" + esc(x.label) + "</option>").join("") + "</select>";
+  $("gaugeHome").innerHTML = gaugeHTML(m[i], sel);
+  $("gSel").addEventListener("change", (e) => { gaugePicked = Number(e.target.value); renderGaugeHome(); });
+}
+
+// Mercado vs Interbank: barras agrupadas en UN solo eje (cantidad o monto)
+let mercModoHome = "cant", mercModoRep = "cant";
+function drawMercado(canvasId, meses, modo, bucket) {
+  if (!chartInit()) return;
+  bucket.filter((c) => c.canvas.id === canvasId).forEach((c) => { c.destroy(); bucket.splice(bucket.indexOf(c), 1); });
+  const monto = modo === "monto";
+  const fmt = (v) => (monto ? "S/ " + fmtInt(v) : fmtInt(v) + " créditos");
+  bucket.push(new Chart($(canvasId), {
+    type: "bar",
+    data: { labels: meses.map((x) => x.label), datasets: [
+      { label: "Interbank", data: meses.map((x) => (monto ? x.monto_ibk : x.ibk)), backgroundColor: "#257de0", borderRadius: 4, borderSkipped: "bottom", maxBarThickness: 28 },
+      { label: "Mercado", data: meses.map((x) => (monto ? x.monto_mercado : x.mercado)), backgroundColor: "#f47230", borderRadius: 4, borderSkipped: "bottom", maxBarThickness: 28 },
+    ] },
+    options: { ...CHB, interaction: { mode: "index", intersect: false },
+      plugins: { legend: CHL, tooltip: { callbacks: {
+        label: (c) => c.dataset.label + ": " + fmt(c.parsed.y),
+        afterBody: (items) => { const m = meses[items[0].dataIndex]; return "Participación de Interbank: " + (monto ? m.pct_monto : m.pct_cant).toFixed(2) + " %"; } } } },
+      scales: { y: { beginAtZero: true, grid: CHG, border: CHA, ticks: { callback: (v) => (monto ? fmtSoles(v) : fmtInt(v)) } }, x: { grid: { display: false }, border: CHA } } },
+  }));
+}
+function bindMercTabs(tabsId, getModo, setModo, redraw) {
+  $(tabsId).querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    setModo(b.dataset.m);
+    $(tabsId).querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+    redraw();
+  }));
+}
+bindMercTabs("mercTabsHome", () => mercModoHome, (v) => { mercModoHome = v; }, () => { if (DATA) drawMercado("chMercHome", DATA.monthly, mercModoHome, charts); });
+
+function renderRank(list, caption) {
+  $("rankCap").textContent = caption;
+  const max = Math.max(1, ...list.map((d) => d[1]));
+  $("rankDist").innerHTML = list.length
+    ? list.map((d) => '<li><div class="row"><span>' + esc(d[0]) + "</span><b>" + fmtInt(d[1]) + '</b></div><div class="track"><div class="fill" style="width:' + (100 * d[1] / max) + '%"></div></div></li>').join("")
+    : '<li style="color:var(--muted)">Sin datos para estos filtros.</li>';
+}
+
+/* ---------- Reports: estado, filtros y carga ---------- */
+let REP = null, REP_OPC = null, REPF = { desde: "", hasta: "", departamento: "", distrito: "", estado: "" };
+let repSeq = 0, repTimer = null;
+const chartsRep = [];
+
+function setRepMsg(text, isError) { const el = $("repMsg"); el.textContent = text; el.className = "data-msg" + (isError ? " err" : ""); }
+
+async function loadReportes({ silent = false } = {}) {
+  const seq = ++repSeq;
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(REPF)) if (v) qs.set(k, v);
+  if (!REP_OPC) qs.set("opciones", "1");
+  if (!silent) setRepMsg(REP ? "Actualizando…" : "Cargando datos…", false);
+  $("repRefresh").disabled = true;
+  try {
+    const r = await api("/api/reportes" + (qs.toString() ? "?" + qs : ""));
+    if (seq !== repSeq) return;                     // llegó una respuesta más nueva: ignorar esta
+    if (r.opciones) { REP_OPC = r.opciones; fillFilterOptions(); }
+    REP = r;
+    renderReportes();
+    setRepMsg("Datos actualizados a las " + new Date().toLocaleTimeString("es-PE"), false);
+  } catch (e) {
+    if (seq !== repSeq) return;
+    setRepMsg((REP ? "No se pudo actualizar (se muestran los últimos datos). " : "") + (e.message || "No se pudieron cargar los reportes."), true);
+  } finally {
+    if (seq === repSeq) $("repRefresh").disabled = false;
+  }
+}
+
+function fillFilterOptions() {
+  const o = REP_OPC;
+  $("fDepto").innerHTML = '<option value="">Todos</option>' + o.departamentos.map((d) => "<option>" + esc(d) + "</option>").join("");
+  $("fEstado").innerHTML = '<option value="">Todos</option>' + o.estados.map((d) => "<option>" + esc(d) + "</option>").join("");
+  $("fDepto").value = REPF.departamento; $("fEstado").value = REPF.estado;
+  fillDistritos();
+}
+function fillDistritos() {
+  if (!REP_OPC) return;
+  const dep = $("fDepto").value, cur = REPF.distrito;
+  const list = REP_OPC.distritos.filter((d) => !dep || d.departamento === dep);
+  $("fDist").innerHTML = '<option value="">Todos</option>' + list.map((d) => "<option>" + esc(d.nombre) + "</option>").join("");
+  $("fDist").value = list.some((d) => d.nombre === cur) ? cur : "";
+}
+function readFiltros() {
+  REPF = { desde: $("fDesde").value, hasta: $("fHasta").value, departamento: $("fDepto").value, distrito: $("fDist").value, estado: $("fEstado").value };
+}
+function onFiltroChange() {
+  readFiltros();
+  renderChips();
+  if (REPF.desde && REPF.hasta && REPF.desde > REPF.hasta) { setRepMsg("La fecha final no puede ser anterior a la inicial.", true); return; }
+  clearTimeout(repTimer);
+  repTimer = setTimeout(() => loadReportes(), 250);
+}
+function presetRango(n) {
+  const mx = (REP_OPC && REP_OPC.fecha_max) || todayISO();
+  let y = Number(mx.slice(0, 4)), m = Number(mx.slice(5, 7)) - (n - 1);
+  while (m < 1) { m += 12; y--; }
+  return [y + "-" + String(m).padStart(2, "0") + "-01", mx];
+}
+function renderChips() {
+  const f = REPF, chips = [];
+  if (f.desde || f.hasta) chips.push(["periodo", "Periodo: " + (f.desde ? fmtFecha(f.desde) : "inicio") + " – " + (f.hasta ? fmtFecha(f.hasta) : "hoy")]);
+  if (f.departamento) chips.push(["departamento", "Departamento: " + f.departamento]);
+  if (f.distrito) chips.push(["distrito", "Distrito: " + f.distrito]);
+  if (f.estado) chips.push(["estado", "Estado: " + f.estado]);
+  $("repChips").innerHTML = chips.length
+    ? chips.map(([k, t]) => '<button type="button" class="chip" data-k="' + k + '" title="Quitar este filtro">' + esc(t) + " ✕</button>").join("")
+    : '<span class="chip">Sin filtros: se muestra todo el periodo</span>';
+}
+["fDesde", "fHasta", "fEstado", "fDist"].forEach((id) => $(id).addEventListener("change", onFiltroChange));
+$("fDepto").addEventListener("change", () => { REPF.distrito = ""; fillDistritos(); onFiltroChange(); });
+$("repPresets").querySelectorAll("button[data-p]").forEach((b) => b.addEventListener("click", () => {
+  const [d, h] = b.dataset.p === "all" ? ["", ""] : presetRango(Number(b.dataset.p));
+  $("fDesde").value = d; $("fHasta").value = h; onFiltroChange();
+}));
+$("fClear").addEventListener("click", () => {
+  ["fDesde", "fHasta", "fDepto", "fEstado"].forEach((id) => { $(id).value = ""; });
+  REPF.distrito = ""; fillDistritos(); onFiltroChange();
+});
+$("repChips").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-k]"); if (!b) return;
+  if (b.dataset.k === "periodo") { $("fDesde").value = ""; $("fHasta").value = ""; }
+  else if (b.dataset.k === "departamento") { $("fDepto").value = ""; REPF.distrito = $("fDist").value; fillDistritos(); }
+  else if (b.dataset.k === "distrito") $("fDist").value = "";
+  else if (b.dataset.k === "estado") $("fEstado").value = "";
+  onFiltroChange();
+});
+$("repRefresh").addEventListener("click", () => loadReportes());
+bindMercTabs("mercTabsRep", () => mercModoRep, (v) => { mercModoRep = v; }, () => { if (REP) drawMercado("chMercRep", REP.mercado.meses, mercModoRep, chartsRep); });
+
+function tablaMercado(meses) {
+  let h = "<thead><tr><th>Mes</th><th>Interbank</th><th>Mercado</th><th>% cantidad</th><th>% monto</th><th>Semáforo</th></tr></thead><tbody>";
+  meses.forEach((x) => { h += "<tr><td>" + esc(x.label) + "</td><td>" + fmtInt(x.ibk) + "</td><td>" + fmtInt(x.mercado) + "</td><td>" + fmtPct(x.pct_cant) + "</td><td>" + fmtPct(x.pct_monto) + '</td><td><span class="status ' + SEM[x.semaforo] + '"><span class="dot"></span>' + x.semaforo + "</span></td></tr>"; });
+  return h + (meses.length ? "" : '<tr><td colspan="6" style="text-align:left;color:var(--muted)">Sin meses de mercado en este periodo.</td></tr>') + "</tbody>";
+}
+
+function renderReportes() {
+  const R = REP, t = R.totales;
+  chartsRep.splice(0).forEach((c) => c.destroy());
+  $("repBody").classList.remove("hidden");
+  renderChips();
+
+  const kpi = (n, v, foot) => '<div class="card"><div><div class="bar"></div><div class="name">' + n + '</div><div class="value">' + v + "</div></div>" + foot + "</div>";
+  const pill = (x) => '<span class="pill">' + x + "</span>";
+  $("repKpis").innerHTML =
+    kpi("Operaciones", fmtInt(t.operaciones), pill(fmtInt(R.embudo.cotizaciones) + " cotizaciones")) +
+    kpi("Desembolsadas", fmtInt(t.desembolsadas), pill(t.operaciones ? (100 * t.desembolsadas / t.operaciones).toFixed(1) + " % de las operaciones" : "—")) +
+    kpi("Monto desembolsado", fmtSoles(t.monto_desembolsado), pill("Solo desembolsadas")) +
+    kpi("Ticket promedio", fmtSoles(t.ticket_promedio), pill("Monto / desembolsadas"));
+
+  $("repEmpty").classList.toggle("hidden", !(t.operaciones === 0 && R.embudo.cotizaciones === 0 && R.mercado.meses.length === 0));
+  $("gaugeRep").innerHTML = gaugeHTML(R.mercado.ultimo);
+  $("tblMercRep").innerHTML = tablaMercado(R.mercado.meses);
+
+  $("tblRecientes").innerHTML = '<thead><tr><th>N.º</th><th>Fecha</th><th>Distrito</th><th>Tipo</th><th>Estado</th><th>Monto financiado</th></tr></thead><tbody>' +
+    (R.recientes.length ? R.recientes.map((r) => "<tr><td>" + r.id + "</td><td>" + esc(r.fecha) + "</td><td>" + esc(r.distrito) + "</td><td>" + esc(r.tipo) + "</td><td>" + esc(r.estado) + "</td><td>" + fmtSoles(r.monto) + "</td></tr>").join("")
+      : '<tr><td colspan="6" style="text-align:left;color:var(--muted)">Sin operaciones con estos filtros.</td></tr>') + "</tbody>";
+
+  if ($("reportsPage").classList.contains("hidden") === false) renderRank(R.distritos, "Operaciones según filtros");
+  if (!chartInit()) return;
+  const mk = (id, cfg) => chartsRep.push(new Chart($(id), cfg));
+
+  drawMercado("chMercRep", R.mercado.meses, mercModoRep, chartsRep);
+
   mk("chEstados", {
     type: "bar",
-    data: { labels: DATA.estados.map(e => e[0]), datasets: [{ label: "Operaciones", data: DATA.estados.map(e => e[1]), backgroundColor: "#257de0", borderRadius: 4, borderSkipped: "left", maxBarThickness: 26 }] },
-    options: { ...base, indexAxis: "y", plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmtInt(c.parsed.x) + " operaciones" } } },
-      scales: { x: { beginAtZero: true, grid, border: axis }, y: { grid: { display: false }, border: axis } } }
+    data: { labels: R.estados.map((e) => e[0]), datasets: [{ label: "Operaciones", data: R.estados.map((e) => e[1]), backgroundColor: R.estados.map((e) => (!REPF.estado || e[0] === REPF.estado ? "#257de0" : "#b8d4f5")), borderRadius: 4, borderSkipped: "left", maxBarThickness: 26 }] },
+    options: { ...CHB, indexAxis: "y", plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => fmtInt(c.parsed.x) + " operaciones" } } },
+      scales: { x: { beginAtZero: true, grid: CHG, border: CHA }, y: { grid: { display: false }, border: CHA } } },
   });
-
-  // 4) Tipo de crédito
   mk("chTipos", {
     type: "bar",
-    data: { labels: DATA.tipos.map(e => e[0]), datasets: [{ label: "Desembolsados", data: DATA.tipos.map(e => e[1]), backgroundColor: "#257de0", borderRadius: 4, borderSkipped: "bottom", maxBarThickness: 60 }] },
-    options: { ...base, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmtInt(c.parsed.y) + " créditos" } } },
-      scales: { y: { beginAtZero: true, grid, border: axis }, x: { grid: { display: false }, border: axis } } }
+    data: { labels: R.tipos.map((e) => e[0]), datasets: [{ label: "Operaciones", data: R.tipos.map((e) => e[1]), backgroundColor: "#257de0", borderRadius: 4, borderSkipped: "bottom", maxBarThickness: 60 }] },
+    options: { ...CHB, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => fmtInt(c.parsed.y) + " operaciones" } } },
+      scales: { y: { beginAtZero: true, grid: CHG, border: CHA }, x: { grid: { display: false }, border: CHA } } },
   });
-
-  // 5) Embudo
-  const fl = ["Cotizaciones", "Operaciones", "Desembolsadas"], fv = [t.cotizaciones, t.operaciones, t.desembolsadas];
+  const fv = [R.embudo.cotizaciones, R.embudo.operaciones, R.embudo.desembolsadas];
   mk("chFunnel", {
     type: "bar",
-    data: { labels: fl, datasets: [{ label: "Cantidad", data: fv, backgroundColor: ["#84b9f3", "#338ced", "#1757ac"], borderRadius: 4, borderSkipped: "left", maxBarThickness: 30 }] },
-    options: { ...base, indexAxis: "y", plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmtInt(c.parsed.x) + " (" + (100 * c.parsed.x / fv[0]).toFixed(1) + " % de las cotizaciones)" } } },
-      scales: { x: { beginAtZero: true, grid, border: axis }, y: { grid: { display: false }, border: axis } } }
+    data: { labels: ["Cotizaciones", "Operaciones", "Desembolsadas"], datasets: [{ label: "Cantidad", data: fv, backgroundColor: ["#84b9f3", "#338ced", "#1757ac"], borderRadius: 4, borderSkipped: "left", maxBarThickness: 30 }] },
+    options: { ...CHB, indexAxis: "y", plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => fmtInt(c.parsed.x) + (fv[0] ? " (" + (100 * c.parsed.x / fv[0]).toFixed(1) + " % de las cotizaciones)" : "") } } },
+      scales: { x: { beginAtZero: true, grid: CHG, border: CHA }, y: { grid: { display: false }, border: CHA } } },
   });
 }
 
@@ -628,7 +899,11 @@ async function loadDashboard() {
   }
 }
 // Actualiza solo cada 60 s mientras la pestaña esta visible
-setInterval(() => { if (!document.hidden && DATA && ROLE === "gerente") loadDashboard(); }, 60000);
+setInterval(() => {
+  if (document.hidden || ROLE !== "gerente") return;
+  if (!$("reportsPage").classList.contains("hidden")) { if (REP) loadReportes({ silent: true }); }
+  else if (DATA) loadDashboard();
+}, 60000);
 document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
 
 /* ===================== API + REGISTRAR (formularios) ===================== */
@@ -958,7 +1233,8 @@ function showPage(page) {
   $("pageTitle").textContent = item[0];
   ALL_PAGES.forEach((id) => $(id).classList.toggle("hidden", id !== item[1]));
   $("appView").classList.toggle("on-registrar", !["homePage", "reportsPage"].includes(item[1]));
-  if (item[1] === "homePage" || item[1] === "reportsPage") { if (!DATA) loadDashboard(); else charts.forEach((c) => c.resize()); }
+  if (item[1] === "homePage") { if (!DATA) loadDashboard(); else { charts.forEach((c) => c.resize()); renderRank(DATA.distritos, "Créditos desembolsados"); } }
+  if (item[1] === "reportsPage") { if (!REP) loadReportes(); else { chartsRep.forEach((c) => c.resize()); renderRank(REP.distritos, "Operaciones según filtros"); } }
   if (item[1] === "registrarPage") openRegistrar();
   if (item[1] === "clientePage") openCliente();
   if (item[1] === "solicitudesPage") openSolicitudes();
