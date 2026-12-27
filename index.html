@@ -79,8 +79,8 @@
   #appView.collapsed .logo-text { display: none; }
   #toggleSide { background: none; border: none; color: var(--navy); font-size: 16px; }
   nav a {
-    display: flex; align-items: center; gap: 10px; margin: 2px 0; padding: 12px 18px;
-    color: var(--navy); font-size: 14px; font-weight: 600; text-decoration: none;
+    display: flex; align-items: center; gap: 10px; margin: 2px 0; padding: 12px 14px;
+    color: var(--navy); font-size: 13.5px; font-weight: 600; text-decoration: none;
   }
   nav a.active { background: var(--navy); color: #fff; border-radius: 6px; margin: 2px 6px 2px 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
   nav a .ico { width: 18px; text-align: center; }
@@ -365,6 +365,9 @@
   .perfilter input { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid #c9d0dc; border-radius: 8px; }
   table.t.g th, table.t.g td { text-align: left; }
   .procimg { width: 100%; height: auto; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(31,37,89,.06); }
+  .flowrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+  .stepbox { background: #e8ecf8; color: var(--navy); font-size: 13px; padding: 10px 12px; border-radius: 10px; flex: 1; min-width: 150px; text-align: center; }
+  .stepar { color: var(--muted); font-size: 20px; }
   @media (max-width: 760px) { .dbstat { display: none; } }
 </style>
 </head>
@@ -409,7 +412,6 @@
       <h2 id="pageTitle">Home</h2>
       <div class="dbstat" id="dbStat"><span class="dot"></span><span id="dbStatTxt">Base conectada: Azure SQL. Empresa y datos ficticios.</span></div>
       <div class="header-right">
-        <button class="btn ghost small hidden" id="mailBtn" type="button">Correos enviados</button>
         <button class="bell" title="Notifications">🔔<span class="badge">1</span></button>
         <button class="avatar" id="avatarBtn" title="Account">?</button>
       </div>
@@ -972,7 +974,7 @@ async function api(path, { method = "GET", body } = {}) {
   const j = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(j.error || ("El servidor respondió " + res.status + "."), res.status, j.campos);
   const st = document.getElementById("dbStatTxt");
-  if (st) st.textContent = "Base conectada: Azure SQL. Empresa y datos ficticios. Actualizado a las " + new Date().toLocaleTimeString("es-PE") + ".";
+  if (st) st.textContent = "Base conectada: Azure SQL. Empresa y datos ficticios. Actualizado a las " + new Date().toLocaleTimeString("es-PE");
   return j;
 }
 
@@ -1256,7 +1258,7 @@ const NAV = {
     ["Caso de negocio", "gerPage", "▣", "El proyecto", "caso"], ["Arquitectura", "gerPage", "◫", "El proyecto", "arq"],
     ["Modelo de datos", "gerPage", "⊞", "El proyecto", "modelo"], ["Hallazgos", "gerPage", "✦", "El proyecto", "hallazgos"],
     ["Inicio", "gerPage", "⌂", "Operación", "inicio"], ["Diagrama de proceso", "gerPage", "⇄", "Operación", "proceso"],
-    ["Correos enviados", "gerPage", "✉", "Operación", "correos"], ["Base de datos", "gerPage", "☰", "Operación", "bd"],
+    ["Automatizaciones", "gerPage", "⚡", "Operación", "correos"], ["Base de datos", "gerPage", "☰", "Operación", "bd"],
     ["Fichas de indicadores", "gerPage", "◎", "Reportes", "fichas"], ["Dashboard", "homePage", "▤", "Reportes"],
     ["Reportes", "reportsPage", "▥", "Reportes"], ["Preguntas de negocio", "gerPage", "?", "Reportes", "preguntas"],
   ],
@@ -1285,7 +1287,6 @@ function setRole(r) {
     const h = sec && sec !== secAnt ? `<div class="navsec">${esc(sec)}</div>` : ""; secAnt = sec || secAnt;
     return h + `<a href="#${esc(name)}" data-page="${esc(name)}"><span class="ico">${ico}</span><span class="label">${esc(name)}</span></a>`;
   }).join("");
-  $("mailBtn").classList.toggle("hidden", r !== "gerente");
   $("nav").querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); showPage(a.dataset.page); }));
   showPage(r === "gerente" ? GER_HOME : NAV[r][0][0]);
 }
@@ -1587,7 +1588,7 @@ const GMOD = {
   hallazgos: ["Hallazgos", "Qué dicen los datos y qué conviene hacer.", "consulta: OPERACIONES, SOLICITUD_PORTAL"],
   inicio: ["Inicio", "", ""],
   proceso: ["Diagrama de proceso", "De la cotización al desembolso, con los puntos de fuga.", "capa: proceso"],
-  correos: ["Correos enviados", "Qué correos salieron y si llegaron a enviarse.", "consulta: CORREO_LOG"],
+  correos: ["Automatizaciones", "Los cuatro correos que salen solos y su registro de envíos.", "consulta: CORREO_LOG"],
   bd: ["Base de datos", "Cuántas filas tiene cada tabla y qué se escribió último.", "consulta: G6.* (conteos), AUDITORIA"],
   fichas: ["Fichas de indicadores", "Cuatro indicadores con meta, semáforo, responsable y acción.", "consulta: OPERACIONES, COTIZACIONES, SOLICITUD_PORTAL, MERCADO"],
   dash: ["Dashboard", "Participación mensual, mercado frente a Interbank y detalle.", "consulta: OPERACIONES, MERCADO, FECHA, UBICACION"],
@@ -1701,15 +1702,26 @@ async function gProceso() {
     `<p class="hint" style="margin-top:8px"><a href="proceso.svg?v=2" target="_blank" rel="noopener">Abrir el diagrama en una pestaña nueva</a> para verlo más grande.</p>`;
 }
 
-/* ---------- Correos enviados ---------- */
+/* ---------- Automatizaciones (correos) ---------- */
+const GAUTO = [
+  ["cotizacion", "1. Cotización estimada", "El cliente cotiza en la web", "Al instante, apenas se guarda la cotización", ["Incluye la cuota estimada con tasa de 9.5 % anual.", "La cotización vale 30 días.", "Cada cliente puede hacer hasta 10 cotizaciones por día."], "Cliente"],
+  ["solicitud", "2. Solicitud recibida", "El cliente sube DNI y sustento de ingresos y pulsa Solicitar", "Al instante, cuando se crea la operación en evaluación", ["Confirma que la solicitud quedó en evaluación.", "Promete respuesta en un máximo de 7 días."], "Cliente"],
+  ["aprobado", "3. Crédito aprobado", "El asesor aprueba la solicitud", "Al instante, apenas el asesor confirma", ["Se envía una sola vez por solicitud.", "Puede incluir una observación del asesor."], "Cliente"],
+  ["rechazado", "4. Solicitud rechazada", "El asesor rechaza la solicitud", "Al instante, apenas el asesor confirma", ["El motivo es obligatorio y viaja en el correo.", "Se envía una sola vez por solicitud."], "Cliente"],
+];
 async function gCorreos() {
   const r = await api("/api/correos");
-  const ok = r.por_estado["Enviado"] || r.por_estado["ENVIADO"] || 0;
+  const sum = (re) => Object.entries(r.por_estado).filter(([e]) => re.test(e)).reduce((s, x) => s + x[1], 0);
+  const ok = sum(/^enviado$/i), err = sum(/error/i), sinCfg = sum(/SIN_CONFIG/i);
   const k = (n, v) => `<div class="kcard"><small>${n}</small><div class="kv">${v}</div></div>`;
-  const sinCfg = Object.entries(r.por_estado).filter(([e]) => /SIN_CONFIG/i.test(e)).reduce((s, x) => s + x[1], 0);
-  const err = Object.entries(r.por_estado).filter(([e]) => /error/i.test(e)).reduce((s, x) => s + x[1], 0);
-  return gHead("Correos enviados", "Cotización, solicitud recibida y resultado de la solicitud. Los destinatarios se muestran enmascarados.") +
-    `<div class="kgrid">${k("Total registrados", gInt(r.total))}${k("Enviados", gInt(ok))}${k("Con error", gInt(err))}${k("Sin configurar", gInt(sinCfg))}</div>` +
+  const paso = (t) => `<div class="stepbox">${t}</div>`;
+  const flow = ["Alguien actúa en la app", "La API guarda el cambio en Azure SQL", "Azure Communication Services arma y envía el correo", "El envío queda en CORREO_LOG"].map(paso).join('<span class="stepar">›</span>');
+  return gHead("Cuatro automatizaciones que siguen el proceso", "Los cuatro correos al cliente salen solos, en el momento del hecho. Si un correo falla, el trámite sigue su curso y queda marcado con error.") +
+    `<div class="kcard" style="margin:14px 0"><small>Azure Communication Services ${sinCfg ? '<span class="status rojo" style="margin-left:6px"><span class="dot"></span>Sin configurar</span>' : '<span class="status verde" style="margin-left:6px"><span class="dot"></span>Conectado</span>'}</small><div class="flowrow">${flow}</div></div>` +
+    `<div class="kgrid">${k("Correos registrados", gInt(r.total))}${k("Enviados", gInt(ok))}${k("Con error", gInt(err))}${k("Sin configurar", gInt(sinCfg))}</div>` +
+    GAUTO.map((a) => `<div class="hall"><h4>${esc(a[1])} <span class="status"><span class="dot" style="background:#5fb8c4"></span>${gInt(r.por_tipo[a[0]] || 0)} ${(r.por_tipo[a[0]] || 0) === 1 ? "registrado" : "registrados"}</span></h4>` +
+      `<p><b>Qué la dispara:</b> ${esc(a[2])}.</p><p><b>Cuándo sale:</b> ${esc(a[3])}.</p><p><b>Reglas del negocio:</b></p><ul style="margin:0 0 4px 20px;font-size:13px">${a[4].map((x) => `<li>${esc(x)}</li>`).join("")}</ul><p><b>Para quién:</b> ${esc(a[5])}</p></div>`).join("") +
+    `<div class="sect">Últimos correos enviados</div><p class="hint">Los destinatarios se muestran enmascarados.</p>` +
     (r.correos.length ? gT(["Fecha (Lima)", "Para", "Asunto", "Tipo", "Cotización", "Estado"], r.correos.map((c) => [esc(c.fecha), esc(c.para), esc(c.asunto), esc(c.tipo), c.cotizacion === null ? "—" : c.cotizacion, esc(c.estado) + (c.error ? `<br><small class="bad">${esc(c.error)}</small>` : "")]))
       : '<div class="empty-note">Todavía no se envió ningún correo.</div>');
 }
@@ -1778,7 +1790,6 @@ async function gDescargarCSV() {
   finally { b.disabled = false; b.textContent = t0; }
 }
 $("repCsv").addEventListener("click", gDescargarCSV);
-$("mailBtn").addEventListener("click", () => showPage("Correos enviados"));
 </script>
 </body>
 </html>

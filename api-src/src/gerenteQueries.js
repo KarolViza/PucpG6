@@ -365,11 +365,12 @@ async function getProyecto(run, hoy) {
 
 // ---------------------------------------------------------------- Correos enviados
 async function getCorreos(run) {
-  let rows = [], conteo = [];
+  let rows = [], conteo = [], tipos = [];
   try {
-    [rows, conteo] = await Promise.all([
+    [rows, conteo, tipos] = await Promise.all([
       run("SELECT TOP 50 CORREO_ID, FECHA_HORA, PARA, ASUNTO, TIPO, COTIZACION_ID, ESTADO, ERROR FROM G6.CORREO_LOG ORDER BY CORREO_ID DESC"),
       run("SELECT ESTADO, COUNT(*) AS N FROM G6.CORREO_LOG GROUP BY ESTADO"),
+      run("SELECT TIPO, COUNT(*) AS N FROM G6.CORREO_LOG GROUP BY TIPO"),
     ]);
   } catch (e) { /* tabla aun no creada */ }
   const c = {};
@@ -377,6 +378,7 @@ async function getCorreos(run) {
   return {
     total: Object.values(c).reduce((s, n) => s + n, 0),
     por_estado: c,
+    por_tipo: Object.fromEntries(tipos.map((x) => [x.TIPO || "", num(x.N)])),
     correos: rows.map((x) => ({
       id: num(x.CORREO_ID), fecha: toStamp(x.FECHA_HORA), para: maskEmail(x.PARA), asunto: x.ASUNTO, tipo: x.TIPO || "",
       cotizacion: x.COTIZACION_ID == null ? null : num(x.COTIZACION_ID), estado: x.ESTADO,
