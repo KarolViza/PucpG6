@@ -77,6 +77,8 @@ async function getDashboard(run) {
       const pm = (100 * x.MONTO_IBK) / x.MONTO_MERCADO;
       return {
         label: MESES[x.MES - 1] + " " + x.ANIO,
+        anio: Number(x.ANIO),
+        mes: Number(x.MES),
         ibk: Number(x.IBK),
         mercado: Number(x.MERCADO),
         monto_ibk: r2(x.MONTO_IBK),

@@ -323,6 +323,49 @@
     .logo-text, nav a span.label { display: none; }
     .hello { font-size: 32px; }
   }
+  .fict { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .navsec { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--muted); padding: 14px 18px 2px; text-transform: none; }
+  #appView.collapsed .navsec { display: none; }
+  .dbstat { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); flex: 1; margin: 0 16px; min-width: 0; }
+  .dbstat .dot { width: 8px; height: 8px; border-radius: 50%; background: #0aac23; flex: none; }
+  .dbstat #dbStatTxt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .modgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin: 10px 0 22px; }
+  .mod { background: var(--card); border-radius: 12px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(31,37,89,.06); text-align: left; border: 1px solid transparent; font: inherit; cursor: pointer; display: block; width: 100%; }
+  .mod:hover { border-color: var(--teal); }
+  .mod b { display: block; color: var(--navy); font-size: 15px; margin-bottom: 4px; }
+  .mod span { display: block; color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+  .mod code { font-size: 11px; color: #5b6477; word-break: break-word; }
+  .sect { font-size: 16px; color: var(--navy); font-weight: 700; margin: 22px 0 4px; }
+  .kgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 14px 0; }
+  .kcard { background: var(--card); border-radius: 12px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(31,37,89,.06); min-width: 0; }
+  .kcard small { color: var(--muted); font-size: 12px; display: block; }
+  .kcard .kv { font-size: 26px; font-weight: 700; color: var(--navy); margin: 2px 0 4px; }
+  .ficha .kv { font-size: 34px; }
+  .ficha details { margin-top: 10px; font-size: 13px; }
+  .ficha summary { cursor: pointer; color: #1a5fb4; }
+  .ficha dl { margin: 8px 0 0; } .ficha dt { font-weight: 600; color: var(--navy); margin-top: 6px; } .ficha dd { margin: 0; color: var(--text); }
+  .hall { background: var(--card); border-radius: 12px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(31,37,89,.06); margin-bottom: 12px; }
+  .hall h4 { color: var(--navy); font-size: 15px; margin-bottom: 6px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .hall p { font-size: 13px; margin: 4px 0; } .hall p b { color: var(--navy); }
+  .prose { font-size: 14px; line-height: 1.55; max-width: 78ch; margin: 10px 0 14px; }
+  .layers { display: flex; flex-direction: column; gap: 0; margin: 14px 0; }
+  .layer { background: var(--card); border-radius: 12px; padding: 14px 18px; box-shadow: 0 1px 3px rgba(31,37,89,.06); border-left: 5px solid var(--teal); }
+  .layer b { color: var(--navy); } .layer small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .layer .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .layer .chips i { font-style: normal; font-size: 12px; background: #eef1f6; padding: 3px 10px; border-radius: 10px; color: var(--navy); }
+  .arrow { text-align: center; color: var(--muted); font-size: 12px; padding: 4px 0; }
+  .qa { background: var(--card); border-radius: 12px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(31,37,89,.06); }
+  .qa > summary { cursor: pointer; padding: 14px 18px; list-style: none; }
+  .qa > summary::-webkit-details-marker { display: none; }
+  .qa .q { color: var(--navy); font-weight: 600; font-size: 14px; display: block; }
+  .qa .a { font-size: 14px; display: block; margin-top: 4px; }
+  .qa .tb { padding: 0 18px 16px; overflow-x: auto; }
+  .perfilter { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin: 12px 0; }
+  .perfilter label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+  .perfilter input { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid #c9d0dc; border-radius: 8px; }
+  table.t.g th, table.t.g td { text-align: left; }
+  .procimg { width: 100%; height: auto; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(31,37,89,.06); }
+  @media (max-width: 760px) { .dbstat { display: none; } }
 </style>
 </head>
 <body>
@@ -336,6 +379,7 @@
     </div>
     <h1>Welcome</h1>
     <p>Sign in with your work account to continue.</p>
+    <p class="fict">Empresa y datos ficticios, creados para un taller académico de la PUCP.</p>
     <button id="loginBtn" class="ms-btn">
       <span class="ms-logo"><i></i><i></i><i></i><i></i></span>
       Sign in with Microsoft
@@ -363,7 +407,9 @@
   <main>
     <header>
       <h2 id="pageTitle">Home</h2>
+      <div class="dbstat" id="dbStat"><span class="dot"></span><span id="dbStatTxt">Base conectada: Azure SQL. Empresa y datos ficticios.</span></div>
       <div class="header-right">
+        <button class="btn ghost small hidden" id="mailBtn" type="button">Correos enviados</button>
         <button class="bell" title="Notifications">🔔<span class="badge">1</span></button>
         <button class="avatar" id="avatarBtn" title="Account">?</button>
       </div>
@@ -432,7 +478,7 @@
           </div>
           <div class="chips" id="repChips" aria-live="polite"></div>
           <div class="f-note">El mercado se publica por mes para todo Lima: la participación y la evolución del mercado solo cambian con el periodo. El embudo ignora el estado.</div>
-          <div class="data-bar"><span id="repMsg" class="data-msg">Cargando datos…</span><button id="repRefresh" class="refresh">Actualizar</button></div>
+          <div class="data-bar"><span id="repMsg" class="data-msg">Cargando datos…</span><button id="repCsv" class="refresh" type="button" title="Descarga las operaciones que cumplen los filtros">Descargar Excel (CSV)</button><button id="repRefresh" class="refresh">Actualizar</button></div>
 
           <div id="repBody" class="hidden">
             <div class="cards sm" id="repKpis"></div>
@@ -472,6 +518,7 @@
           </div>
         </div>
 
+        <div id="gerPage" class="hidden"></div>
         <div id="registrarPage" class="hidden"></div>
         <div id="clientePage" class="hidden"></div>
         <div id="solicitudesPage" class="hidden"></div>
@@ -924,6 +971,8 @@ async function api(path, { method = "GET", body } = {}) {
   });
   const j = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(j.error || ("El servidor respondió " + res.status + "."), res.status, j.campos);
+  const st = document.getElementById("dbStatTxt");
+  if (st) st.textContent = "Base conectada: Azure SQL. Empresa y datos ficticios. Actualizado a las " + new Date().toLocaleTimeString("es-PE") + ".";
   return j;
 }
 
@@ -1202,9 +1251,18 @@ const ROLE_NAME = { cliente: "Cliente", asesor: "Asesor comercial", gerente: "Ge
 const NAV = {
   cliente: [["Mi crédito", "clientePage", "◉"]],
   asesor: [["Solicitudes", "solicitudesPage", "✔"], ["Registrar", "registrarPage", "✚"]],
-  gerente: [["Home", "homePage", "⌂"], ["Reports", "reportsPage", "▥"]],
+  // [nombre, contenedor, icono, seccion, vista]
+  gerente: [
+    ["Caso de negocio", "gerPage", "▣", "El proyecto", "caso"], ["Arquitectura", "gerPage", "◫", "El proyecto", "arq"],
+    ["Modelo de datos", "gerPage", "⊞", "El proyecto", "modelo"], ["Hallazgos", "gerPage", "✦", "El proyecto", "hallazgos"],
+    ["Inicio", "gerPage", "⌂", "Operación", "inicio"], ["Diagrama de proceso", "gerPage", "⇄", "Operación", "proceso"],
+    ["Correos enviados", "gerPage", "✉", "Operación", "correos"], ["Base de datos", "gerPage", "☰", "Operación", "bd"],
+    ["Fichas de indicadores", "gerPage", "◎", "Reportes", "fichas"], ["Dashboard", "homePage", "▤", "Reportes"],
+    ["Reportes", "reportsPage", "▥", "Reportes"], ["Preguntas de negocio", "gerPage", "?", "Reportes", "preguntas"],
+  ],
 };
-const ALL_PAGES = ["homePage", "reportsPage", "registrarPage", "clientePage", "solicitudesPage"];
+const GER_HOME = "Inicio";
+const ALL_PAGES = ["homePage", "reportsPage", "gerPage", "registrarPage", "clientePage", "solicitudesPage"];
 
 async function startApp() {
   try { ME = await api("/api/me"); }
@@ -1222,9 +1280,14 @@ function setRole(r) {
   try { localStorage.setItem("g6role", r); } catch (_) {}
   $("roleSel").value = r;
   $("userRole").textContent = "Rol: " + ROLE_NAME[r];
-  $("nav").innerHTML = NAV[r].map(([name, , ico]) => `<a href="#${esc(name)}" data-page="${esc(name)}"><span class="ico">${ico}</span><span class="label">${esc(name)}</span></a>`).join("");
+  let secAnt = null;
+  $("nav").innerHTML = NAV[r].map(([name, , ico, sec]) => {
+    const h = sec && sec !== secAnt ? `<div class="navsec">${esc(sec)}</div>` : ""; secAnt = sec || secAnt;
+    return h + `<a href="#${esc(name)}" data-page="${esc(name)}"><span class="ico">${ico}</span><span class="label">${esc(name)}</span></a>`;
+  }).join("");
+  $("mailBtn").classList.toggle("hidden", r !== "gerente");
   $("nav").querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); showPage(a.dataset.page); }));
-  showPage(NAV[r][0][0]);
+  showPage(r === "gerente" ? GER_HOME : NAV[r][0][0]);
 }
 
 function showPage(page) {
@@ -1235,6 +1298,7 @@ function showPage(page) {
   $("appView").classList.toggle("on-registrar", !["homePage", "reportsPage"].includes(item[1]));
   if (item[1] === "homePage") { if (!DATA) loadDashboard(); else { charts.forEach((c) => c.resize()); renderRank(DATA.distritos, "Créditos desembolsados"); } }
   if (item[1] === "reportsPage") { if (!REP) loadReportes(); else { chartsRep.forEach((c) => c.resize()); renderRank(REP.distritos, "Operaciones según filtros"); } }
+  if (item[1] === "gerPage") openGer(item[4]);
   if (item[1] === "registrarPage") openRegistrar();
   if (item[1] === "clientePage") openCliente();
   if (item[1] === "solicitudesPage") openSolicitudes();
@@ -1503,6 +1567,218 @@ $("toggleSide").addEventListener("click", () => {
 });
 
 init();
+</script>
+<script>
+/* ===================== GERENTE: pantallas del proyecto, operación y reportes ===================== */
+const GBOX = () => $("gerPage");
+const gT = (cols, rows, cls) => `<div style="overflow-x:auto"><table class="t g ${cls || ""}"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const gSem = (s) => SEM[s] ? `<span class="status ${SEM[s]}"><span class="dot"></span>${esc(s)}</span>` : `<span class="status"><span class="dot" style="background:#9aa3b5"></span>${esc(s || "Sin datos")}</span>`;
+const gHead = (t, sub) => `<div class="page-title" style="margin-top:20px">${esc(t)}</div><div class="page-sub">${sub || ""}</div>`;
+const gInt = (n) => Math.round(Number(n)).toLocaleString("en-US");
+const gSoles = (n) => "S/ " + gInt(n);
+const gSolesM = (n) => n >= 1e6 ? "S/ " + (n / 1e6).toFixed(n % 1e6 === 0 ? 0 : 1) + " M" : gSoles(n);
+let GVIEW = null;
+const GPER = { desde: "", hasta: "" };
+
+const GMOD = {
+  caso: ["Caso de negocio", "La empresa, el problema, la meta y su impacto.", "consulta: MERCADO_MIVIVIENDA, OPERACIONES, COTIZACIONES"],
+  arq: ["Arquitectura", "Las capas de Azure y cómo viaja cada dato.", "capa: Azure Static Web Apps, Functions, SQL, Correo"],
+  modelo: ["Modelo de datos", "Las tablas de origen, las maestras y las del portal.", "consulta: las 14 tablas del esquema G6"],
+  hallazgos: ["Hallazgos", "Qué dicen los datos y qué conviene hacer.", "consulta: OPERACIONES, SOLICITUD_PORTAL"],
+  inicio: ["Inicio", "", ""],
+  proceso: ["Diagrama de proceso", "De la cotización al desembolso, con los puntos de fuga.", "capa: proceso"],
+  correos: ["Correos enviados", "Qué correos salieron y si llegaron a enviarse.", "consulta: CORREO_LOG"],
+  bd: ["Base de datos", "Cuántas filas tiene cada tabla y qué se escribió último.", "consulta: G6.* (conteos), AUDITORIA"],
+  fichas: ["Fichas de indicadores", "Cuatro indicadores con meta, semáforo, responsable y acción.", "consulta: OPERACIONES, COTIZACIONES, SOLICITUD_PORTAL, MERCADO"],
+  dash: ["Dashboard", "Participación mensual, mercado frente a Interbank y detalle.", "consulta: OPERACIONES, MERCADO, FECHA, UBICACION"],
+  rep: ["Reportes", "Filtros por fecha, distrito y estado, con descarga a Excel.", "consulta: OPERACIONES, UBICACION, ESTADOS_CREDITO"],
+  preguntas: ["Preguntas de negocio", "Ocho preguntas, cada una con su respuesta en una frase.", "consulta: OPERACIONES, COTIZACIONES, MERCADO"],
+};
+
+async function openGer(view) {
+  GVIEW = view;
+  const box = GBOX();
+  box.innerHTML = '<div class="card-form" style="margin-top:20px">Cargando…</div>';
+  try {
+    const html = await ({ inicio: gInicio, caso: gCaso, arq: gArq, modelo: gModelo, hallazgos: gHallazgos, proceso: gProceso, correos: gCorreos, bd: gBD, fichas: gFichas, preguntas: gPreguntas }[view])();
+    if (GVIEW !== view) return;
+    box.innerHTML = html;
+    if (view === "caso") { const g = box.querySelector("[data-gauge]"); }
+    if (view === "fichas" || view === "preguntas") gBindPeriodo(view);
+    if (view === "inicio") box.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => showPage(b.dataset.go)));
+  } catch (e) {
+    if (GVIEW === view) box.innerHTML = `<div class="msg err" style="margin-top:20px">${esc(e.message || "No se pudo cargar la pantalla.")}</div>`;
+  }
+}
+
+/* ---------- Inicio ---------- */
+async function gInicio() {
+  const sec = {};
+  for (const it of NAV.gerente) { if (it[0] === "Inicio") continue; (sec[it[3]] = sec[it[3]] || []).push(it); }
+  const key = (it) => it[4] || (it[0] === "Dashboard" ? "dash" : "rep");
+  return gHead("¿Qué desea hacer?", "Cada módulo indica qué tablas consulta. La base es Azure SQL y todos los datos son ficticios.") +
+    Object.entries(sec).map(([s, items]) => `<div class="sect">${esc(s)}</div><div class="modgrid">${items.map((it) => {
+      const m = GMOD[key(it)];
+      return `<button type="button" class="mod" data-go="${esc(it[0])}"><b>${esc(m[0])}</b><span>${esc(m[1])}</span><code>${esc(m[2])}</code></button>`;
+    }).join("")}</div>`).join("");
+}
+
+/* ---------- Caso de negocio ---------- */
+async function gCaso() {
+  const p = await api("/api/proyecto");
+  const c = p.caso;
+  if (!c) return gHead("Caso de negocio", "") + '<div class="empty-note">Aún no hay datos de mercado para calcular el caso.</div>';
+  const k = (n, v, f) => `<div class="kcard"><small>${n}</small><div class="kv">${v}</div><small>${f || ""}</small></div>`;
+  return gHead("Caso de negocio", "Participación de Interbank en créditos hipotecarios MIVIVIENDA en Lima") +
+    `<p class="prose">Interbank desembolsa una parte de los créditos MIVIVIENDA de Lima (ticket de hasta S/ 250 mil). La meta es llegar al <b>15 %</b> del mercado. ` +
+    `Hoy la participación es de <b>${c.participacion.toFixed(2)} %</b>; la diferencia son clientes que cotizan, pero no terminan en un desembolso.</p>` +
+    gaugeHTML(c.gauge, "") +
+    `<div class="kgrid">` +
+    k("Brecha con la meta", c.brecha_pp.toFixed(2) + " pp", "puntos porcentuales") +
+    k("Créditos que faltan por mes", gInt(c.brecha_creditos), "1 pp ≈ " + gInt(c.punto_creditos) + " créditos") +
+    k("Monto mensual en juego", gSolesM(c.brecha_mensual), "ticket de " + gSoles(c.ticket)) +
+    k("Monto anual en juego", gSolesM(c.brecha_anual), "12 meses") +
+    k("Costo único del proyecto", gSolesM(c.costo_unico), "supuesto del caso de negocio") +
+    k("Beneficio ÷ costo", c.razon.toFixed(0) + " veces", "monto anual ÷ costo único") + `</div>` +
+    `<div class="sect">De dónde estamos a dónde queremos llegar (${esc(c.mes)})</div>` +
+    gT(["", "Hoy", "Con la meta de 15 %"], [["Créditos desembolsados por mes", gInt(c.actual_creditos), gInt(c.meta_creditos)], ["Monto desembolsado por mes", gSolesM(c.actual_monto), gSolesM(c.meta_monto)], ["Participación", c.participacion.toFixed(2) + " %", "15.00 %"]]) +
+    `<div class="sect">Embudo de la cartera</div>` +
+    gT(["Etapa", "Cantidad", "% de la etapa anterior"], [["Cotizaciones", gInt(p.embudo.cotizaciones), "—"], ["Operaciones", gInt(p.embudo.operaciones), (100 * p.embudo.operaciones / (p.embudo.cotizaciones || 1)).toFixed(1) + " %"], ["Desembolsadas", gInt(p.embudo.desembolsadas), (100 * p.embudo.desembolsadas / (p.embudo.operaciones || 1)).toFixed(1) + " %"]]) +
+    `<div class="sect">Palancas de la estrategia</div>` +
+    gT(["", "Palanca"], [["A", "Campañas dirigidas y alianzas inmobiliarias: más cotizaciones."], ["B", "Créditos preaprobados: evaluación más rápida y menos rechazos."], ["C", "Tasas promocionales: menos clientes que se retiran."], ["D", "Herramientas digitales: simular, evaluar, aprobar y desembolsar más rápido."]]) +
+    `<p class="hint" style="margin-top:10px">Las cifras de mercado y de Interbank salen de la base. El ticket (S/ 250,000) y el costo único (S/ 3 M) son supuestos del caso de negocio.</p>`;
+}
+
+/* ---------- Arquitectura ---------- */
+async function gArq() {
+  const L = (t, d, chips) => `<div class="layer"><b>${t}</b><small>${d}</small><div class="chips">${chips.map((x) => `<i>${x}</i>`).join("")}</div></div>`;
+  const A = '<div class="arrow">▼</div>';
+  return gHead("Arquitectura", "Cinco capas: cada dato viaja del navegador a la base y vuelve en forma de pantalla o de correo.") +
+    `<div class="layers">` +
+    L("1. Personas", "Entran desde el navegador, sin instalar nada.", ["Cliente", "Asesor comercial", "Gerente"]) + A +
+    L("2. Identidad", "Inicio de sesión con cuenta Microsoft. El rol se asigna según el correo.", ["Microsoft Entra ID", "MSAL.js", "Rol por variables ASESOR_EMAILS y GERENTE_EMAILS"]) + A +
+    L("3. Aplicación web", "Una sola página con un menú distinto por rol.", ["Azure Static Web Apps (plan Free)", "index.html", "Chart.js"]) + A +
+    L("4. API", "Valida el token, comprueba el rol y consulta la base con parámetros (nunca arma SQL con texto del usuario).", ["Azure Functions administradas (Node 20)", "/api/cotizar, /api/solicitudes", "/api/indicadores, /api/reportes", "Reglas de negocio: tasa, plazo, 90 %, 7 días"]) + A +
+    `<div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">` +
+    L("5a. Datos", "Esquema G6 con tablas de origen, maestras y del portal.", ["Azure SQL Database", "Oferta gratuita (serverless)", "14 tablas"]) +
+    L("5b. Correo", "Cotización, solicitud recibida y resultado. Cada envío queda registrado.", ["Azure Communication Services", "G6.CORREO_LOG"]) + `</div></div>` +
+    `<div class="sect">Qué hace cada servicio y cuánto cuesta</div>` +
+    gT(["Servicio", "Para qué se usa", "Costo"], [
+      ["Microsoft Entra ID", "Iniciar sesión con cuenta Microsoft", "Sin costo"],
+      ["Azure Static Web Apps (Free)", "Publicar la página y la API", "Sin costo"],
+      ["Azure SQL Database (oferta gratuita)", "Guardar clientes, cotizaciones y operaciones. Se pausa sola cuando no se usa", "Sin costo mientras se respete el límite mensual; el cobro por exceso está desactivado"],
+      ["Azure Communication Services", "Enviar correos", "Unos centavos por cada mil correos"]]) +
+    `<div class="sect">Seguridad</div><ul class="prose" style="margin-left:18px"><li>Las claves y la cadena de conexión viven solo en variables de entorno de Azure, nunca en el código.</li><li>La API pide un token válido y el rol correcto en cada llamada.</li><li>El usuario de la base tiene permisos mínimos (sin borrar ni administrar).</li><li>Los reportes del gerente no muestran datos personales; los correos aparecen enmascarados.</li></ul>`;
+}
+
+/* ---------- Modelo de datos ---------- */
+async function gModelo() {
+  const b = await api("/api/basedatos");
+  const rel = [
+    ["OPERACIONES", "COTIZACION_ID", "COTIZACIONES"], ["OPERACIONES", "TIPO_CREDITO_ID", "TIPOS_CREDITO"], ["OPERACIONES", "ESTADO_CREDITO_ID", "ESTADOS_CREDITO"], ["OPERACIONES", "FECHA_ID", "FECHA"],
+    ["COTIZACIONES", "CLIENTE_ID", "CLIENTE"], ["COTIZACIONES", "TIPO_VIVIENDA_ID", "TIPOS_VIVIENDA"], ["TIPOS_VIVIENDA", "UBICACION_ID", "UBICACION"],
+    ["MERCADO_MIVIVIENDA_LIMA_TICKET_250K_MENSUAL", "FECHA_ID", "FECHA"],
+    ["SOLICITUD_PORTAL", "COTIZACION_ID", "COTIZACIONES"], ["SOLICITUD_PORTAL", "OPERACION_ID", "OPERACIONES"], ["DOCUMENTO", "COTIZACION_ID", "SOLICITUD_PORTAL"], ["CLIENTE_CUENTA", "CLIENTE_ID", "CLIENTE"],
+  ];
+  return gHead("Modelo de datos", `Esquema ${esc(b.esquema)} en Azure SQL: tablas de origen, maestras, de mercado y del portal.`) +
+    `<p class="prose">Los hechos son <b>OPERACIONES</b> (una fila por crédito) y <b>COTIZACIONES</b>. Se leen por mes, tipo de crédito, estado y distrito. El mercado se publica por mes para todo Lima, por eso la participación se calcula por mes y no por distrito.</p>` +
+    gT(["Tabla", "Grupo", "Qué guarda", "Filas"], b.tablas.map((t) => [`<code>${esc(t.tabla)}</code>`, esc(t.grupo), esc(t.descripcion), t.filas === null ? "—" : gInt(t.filas)])) +
+    `<div class="sect">Relaciones entre tablas</div>` +
+    gT(["Tabla", "Columna", "Apunta a"], rel.map((r) => [`<code>${esc(r[0])}</code>`, `<code>${esc(r[1])}</code>`, `<code>${esc(r[2])}</code>`]));
+}
+
+/* ---------- Hallazgos ---------- */
+async function gHallazgos() {
+  const p = await api("/api/proyecto");
+  return gHead("Hallazgos", "Qué dicen los datos y qué conviene hacer. Se recalculan con la base en cada visita.") +
+    p.hallazgos.map((h) => `<div class="hall"><h4>${esc(h.titulo)} ${gSem(h.semaforo)}</h4><p><b>Evidencia:</b> ${esc(h.evidencia)}</p><p><b>Acción:</b> ${esc(h.accion)}</p><p><b>Responsable:</b> ${esc(h.responsable)}</p></div>`).join("");
+}
+
+/* ---------- Diagrama de proceso ---------- */
+async function gProceso() {
+  return gHead("Diagrama de proceso", "De la cotización al desembolso. Las líneas punteadas son las salidas del proceso (fuga).") +
+    `<img class="procimg" src="proceso.svg?v=2" alt="Diagrama de proceso: cliente, asesor comercial, evaluación, operaciones y sistema">` +
+    `<p class="hint" style="margin-top:8px"><a href="proceso.svg?v=2" target="_blank" rel="noopener">Abrir el diagrama en una pestaña nueva</a> para verlo más grande.</p>`;
+}
+
+/* ---------- Correos enviados ---------- */
+async function gCorreos() {
+  const r = await api("/api/correos");
+  const ok = r.por_estado["Enviado"] || r.por_estado["ENVIADO"] || 0;
+  const k = (n, v) => `<div class="kcard"><small>${n}</small><div class="kv">${v}</div></div>`;
+  const sinCfg = Object.entries(r.por_estado).filter(([e]) => /SIN_CONFIG/i.test(e)).reduce((s, x) => s + x[1], 0);
+  const err = Object.entries(r.por_estado).filter(([e]) => /error/i.test(e)).reduce((s, x) => s + x[1], 0);
+  return gHead("Correos enviados", "Cotización, solicitud recibida y resultado de la solicitud. Los destinatarios se muestran enmascarados.") +
+    `<div class="kgrid">${k("Total registrados", gInt(r.total))}${k("Enviados", gInt(ok))}${k("Con error", gInt(err))}${k("Sin configurar", gInt(sinCfg))}</div>` +
+    (r.correos.length ? gT(["Fecha (Lima)", "Para", "Asunto", "Tipo", "Cotización", "Estado"], r.correos.map((c) => [esc(c.fecha), esc(c.para), esc(c.asunto), esc(c.tipo), c.cotizacion === null ? "—" : c.cotizacion, esc(c.estado) + (c.error ? `<br><small class="bad">${esc(c.error)}</small>` : "")]))
+      : '<div class="empty-note">Todavía no se envió ningún correo.</div>');
+}
+
+/* ---------- Base de datos ---------- */
+async function gBD() {
+  const b = await api("/api/basedatos");
+  const tot = b.tablas.reduce((s, t) => s + (t.filas || 0), 0);
+  return gHead("Base de datos", "Azure SQL, esquema " + esc(b.esquema) + ". Solo lectura: aquí se ve cuánto hay en cada tabla y qué se escribió último.") +
+    `<div class="kgrid"><div class="kcard"><small>Tablas</small><div class="kv">${b.tablas.length}</div></div><div class="kcard"><small>Filas en total</small><div class="kv">${gInt(tot)}</div></div></div>` +
+    gT(["Tabla", "Grupo", "Filas"], b.tablas.map((t) => [`<code>${esc(t.tabla)}</code>`, esc(t.grupo), t.filas === null ? "—" : gInt(t.filas)])) +
+    `<div class="sect">Últimas escrituras registradas</div>` +
+    (b.ultimos.length ? gT(["Fecha (Lima)", "Usuario", "Acción", "Entidad", "N.º"], b.ultimos.map((x) => [esc(x.fecha), esc(x.usuario), esc(x.accion), esc(x.entidad), x.entidad_id === null ? "—" : x.entidad_id])) : '<div class="empty-note">Aún no hay escrituras registradas por la app.</div>');
+}
+
+/* ---------- Periodo (fichas y preguntas) ---------- */
+function gPeriodoHTML() {
+  return `<div class="perfilter"><label>Desde<input type="date" id="gDesde" value="${GPER.desde}"></label><label>Hasta<input type="date" id="gHasta" value="${GPER.hasta}"></label>` +
+    `<button type="button" class="btn small" id="gAplicar">Aplicar</button><button type="button" class="btn small ghost" id="gLimpiar">Todo el periodo</button></div><div id="gPerMsg" class="msg err hidden"></div>`;
+}
+function gBindPeriodo(view) {
+  $("gAplicar").addEventListener("click", () => {
+    const d = $("gDesde").value, h = $("gHasta").value;
+    if (d && h && d > h) { const m = $("gPerMsg"); m.textContent = "La fecha final no puede ser anterior a la inicial."; m.classList.remove("hidden"); return; }
+    GPER.desde = d; GPER.hasta = h; openGer(view);
+  });
+  $("gLimpiar").addEventListener("click", () => { GPER.desde = ""; GPER.hasta = ""; openGer(view); });
+}
+const gQS = () => { const q = new URLSearchParams(); if (GPER.desde) q.set("desde", GPER.desde); if (GPER.hasta) q.set("hasta", GPER.hasta); const s = q.toString(); return s ? "?" + s : ""; };
+
+/* ---------- Fichas de indicadores ---------- */
+async function gFichas() {
+  const r = await api("/api/indicadores" + gQS());
+  return gHead("Fichas de indicadores", "Cuatro indicadores con su meta, semáforo, fórmula, responsable y acción.") + gPeriodoHTML() +
+    `<div class="kgrid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">` + r.fichas.map((f) =>
+      `<div class="kcard ficha"><small>${esc(f.nombre)}</small><div class="kv">${f.valor === null ? "—" : f.valor.toFixed(f.id === "participacion" ? 2 : 1) + " " + esc(f.unidad)}</div>` +
+      `${gSem(f.semaforo)}<small style="margin-top:8px">Meta: ${esc(f.metaTexto)}</small><small style="margin-top:4px">${esc(f.detalle)}</small>` +
+      `<details><summary>Ver ficha completa</summary><dl><dt>Fórmula</dt><dd>${esc(f.formula)}</dd><dt>Semáforo</dt><dd>${esc(f.reglas)}</dd><dt>Responsable</dt><dd>${esc(f.responsable)}</dd><dt>Impacto</dt><dd>${esc(f.impacto)}</dd><dt>Acción</dt><dd>${esc(f.accion)}</dd></dl></details></div>`).join("") + `</div>` +
+    `<p class="hint">Las metas de conversión, fuga y respuesta en 7 días son propuestas para el taller; la de participación (15 %) viene del caso de negocio.</p>`;
+}
+
+/* ---------- Preguntas de negocio ---------- */
+async function gPreguntas() {
+  const r = await api("/api/preguntas" + gQS());
+  return gHead("Preguntas de negocio", "Cada pregunta tiene su respuesta en una frase y la tabla que la respalda.") + gPeriodoHTML() +
+    r.preguntas.map((q, i) => `<details class="qa" ${i === 0 ? "open" : ""}><summary><span class="q">${esc(q.pregunta)}</span><span class="a">${esc(q.respuesta)}</span></summary>` +
+      (q.filas.length ? `<div class="tb">${gT(q.columnas, q.filas.map((f) => f.map(esc)))}</div>` : "") + `</details>`).join("");
+}
+
+/* ---------- Descargar operaciones (Excel / CSV) ---------- */
+async function gDescargarCSV() {
+  const b = $("repCsv"); b.disabled = true; const t0 = b.textContent; b.textContent = "Preparando…";
+  try {
+    const qs = new URLSearchParams();
+    for (const [k, v] of Object.entries(REPF)) if (v) qs.set(k, v);
+    const r = await api("/api/reportes/operaciones" + (qs.toString() ? "?" + qs : ""));
+    const cel = (v) => { const s = String(v ?? ""); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const csv = "\ufeff" + [r.columnas, ...r.filas].map((f) => f.map(cel).join(";")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "operaciones_" + todayISO() + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    setRepMsg(`Se descargaron ${r.filas.length} operaciones${r.truncado ? " (límite de " + r.limite + "; afina los filtros para ver el resto)" : ""}.`, false);
+  } catch (e) { setRepMsg(e.message || "No se pudo descargar.", true); }
+  finally { b.disabled = false; b.textContent = t0; }
+}
+$("repCsv").addEventListener("click", gDescargarCSV);
+$("mailBtn").addEventListener("click", () => showPage("Correos enviados"));
 </script>
 </body>
 </html>
